@@ -12,7 +12,8 @@ export const Footer = ({ showUsageNotice }: { showUsageNotice?: boolean } = {}) 
   const { t } = useTranslation();
 
   return (
-    <footer className="mt-20 md:mt-28 flex flex-col md:flex-row md:justify-between md:items-end gap-4 text-sm text-[#999]">
+    <footer className="mt-20 md:mt-28 border-t border-[#262626] pt-9 flex flex-col items-start gap-5 text-sm text-[#999]">
+      <span className="font-sans font-black text-2xl tracking-tighter text-[#f0f0f0]">casellas.cat</span>
       <div className="flex flex-wrap gap-x-5 gap-y-2">
         {SOCIALS.map(s => (
           <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" className="hover:text-[#FFCC00] active:text-[#FFCC00] transition-colors">
@@ -20,12 +21,12 @@ export const Footer = ({ showUsageNotice }: { showUsageNotice?: boolean } = {}) 
           </a>
         ))}
       </div>
-      <div className="flex flex-col md:items-end gap-1">
-        {showUsageNotice && <span className="italic">{t('photos.usage_notice')}</span>}
-        <span>
-          casellas.cat · {new Date().getFullYear()} ·{' '}
-          <Link to="/legal" className="hover:text-[#FFCC00] transition-colors">{t('legal.link')}</Link>
-        </span>
+      {showUsageNotice && <span className="italic">{t('photos.usage_notice')}</span>}
+      <div className="flex items-baseline gap-6 text-xs text-[#666]">
+        <span>{new Date().getFullYear()}</span>
+        <Link to="/legal" className="hover:text-[#FFCC00] active:text-[#FFCC00] transition-colors">
+          {t('legal.link')}
+        </Link>
       </div>
     </footer>
   );
