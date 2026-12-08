@@ -109,11 +109,19 @@ export const CVPage = () => {
 
         <Section title={<Trans i18nKey="cv.skills.title" />}>
           <dl>
-            <Row label={<Trans i18nKey="cv.skills.development" />}>Python (FastAPI, Flask, Jinja), SQL, JavaScript, PHP, C++, Git</Row>
+            <Row label={<Trans i18nKey="cv.skills.development" />}>Python (FastAPI, Flask, Jinja), SQL, JavaScript, PHP, C++, REST APIs, Git</Row>
             <Row label={<Trans i18nKey="cv.skills.systems" />}>Linux (Debian, Ubuntu, Rocky Linux), Docker, Google Cloud, BigQuery, Proxmox, VMware</Row>
-            <Row label={<Trans i18nKey="cv.skills.monitoring" />}>Zabbix, Nagios</Row>
-            <Row label={<Trans i18nKey="cv.skills.networking" />}>BGP, OSPF, EVPN, DWDM, GPON, XGS-PON, RADIUS, DHCP, DNS, IPAM, SIP, NGFW</Row>
-            <Row label={<Trans i18nKey="cv.skills.vendors" />}>Cisco, Huawei, Nokia, Palo Alto, MikroTik, ZTE, FiberHome</Row>
+            <Row label={<Trans i18nKey="cv.skills.monitoring" />}>Zabbix, Nagios, Grafana</Row>
+            <Row label={<Trans i18nKey="cv.skills.networking" />}>
+              <List>
+                <Item><em className="text-[#aaa]"><Trans i18nKey="cv.skills.routing" />:</em> BGP, OSPF, MPLS, L2VPN, EVPN, VLAN, QinQ</Item>
+                <Item><em className="text-[#aaa]"><Trans i18nKey="cv.skills.access" />:</em> GPON, XGS-PON, DWDM, BNG, IPoE, CGNAT</Item>
+                <Item><em className="text-[#aaa]"><Trans i18nKey="cv.skills.services" />:</em> RADIUS, DHCP, DNS, IPAM/DDI (EfficientIP, NetBox), SIP, VoIP</Item>
+                <Item><em className="text-[#aaa]"><Trans i18nKey="cv.skills.management" />:</em> SNMP, NetFlow, NETCONF, TR-069, TR-369, ACS (AVSystem)</Item>
+                <Item><em className="text-[#aaa]"><Trans i18nKey="cv.skills.security" />:</em> NGFW, anti-DDoS (BGP Blackhole)</Item>
+              </List>
+            </Row>
+            <Row label={<Trans i18nKey="cv.skills.vendors" />}>Huawei, Nokia, Cisco, Palo Alto, Fortinet, MikroTik, ZTE, FiberHome</Row>
           </dl>
         </Section>
 

@@ -84,10 +84,12 @@
         "company": "Adamo Telecom",
         "date": "Des. 2022 — Actualitat",
         "items": [
-          "<1>Automatització i cloud:</1> automatització de processos amb <strong>Python</strong> i desplegament de microserveis amb <strong>Docker</strong>, tant on-premise com al cloud (<strong>GCP / BigQuery</strong>).",
-          "<1>Monitoratge:</1> disseny de l'arquitectura de monitoratge amb <strong>Zabbix</strong>, amb alertes reactives i predictives.",
+          "<1>Automatització i cloud:</1> automatització de processos amb <strong>Python</strong>, com la creació de túnels per a bitstream, que passa de 10 minuts de feina manual a pocs segons. Desplegament de microserveis amb <strong>Docker</strong>, tant on-premise com al cloud (<strong>GCP / BigQuery</strong>).",
+          "<1>Intel·ligència artificial:</1> integració de la <strong>IA</strong> en processos d'automatització, tests i verificació de codi.",
+          "<1>Monitoratge:</1> disseny de l'arquitectura de monitoratge amb <strong>Zabbix</strong> (més de 5.000 hosts i 1,3 milions de mètriques), amb alertes reactives i predictives.",
+          "<1>Xarxa:</1> visió global de tota la xarxa, des del core i el transport DWDM fins a l'accés i els equips de client.",
           "<1>Serveis crítics:</1> gestió de <strong>RADIUS, DHCP, DNS i IPAM</strong> en alta disponibilitat.",
-          "<1>Seguretat:</1> desplegament de firewalls de perímetre (<strong>NGFW</strong>) i definició de les seves polítiques.",
+          "<1>Seguretat:</1> desplegament de firewalls de perímetre (<strong>NGFW</strong>) i definició de les seves polítiques. Gestió de vulnerabilitats i aplicació de pegats.",
           "<1>Homologació:</1> proves i validació d'equips CPE abans del pas a producció.",
           "<1>Pràctiques DevOps:</1> control de versions amb Git i documentació, en col·laboració amb els equips de desenvolupament i operacions."
         ]
@@ -119,6 +121,11 @@
       "systems": "Sistemes i cloud",
       "monitoring": "Monitoratge",
       "networking": "Xarxes i seguretat",
+      "routing": "Encaminament",
+      "access": "Accés i transport",
+      "services": "Serveis de xarxa",
+      "management": "Gestió d'equips",
+      "security": "Seguretat",
       "vendors": "Fabricants"
     },
     "education": {
