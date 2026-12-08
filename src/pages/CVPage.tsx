@@ -142,7 +142,7 @@ export const CVPage = () => {
                 </div>
                 <div className="bg-[#1a1a1a] p-4 rounded-sm border border-[#2a2a2a] md:col-span-2">
                   <h3 className="font-semibold text-white mb-2"><Trans i18nKey="cv.skills.vendors" /></h3>
-                  <p className="text-[#aaa] font-light">Huawei, Cisco, PaloAlto, Nokia, ZTE, FiberHome, Mikrotik</p>
+                  <p className="text-[#aaa] font-light">Huawei, Cisco, PaloAlto, Nokia, ZTE, FiberHome, MikroTik</p>
                 </div>
               </div>
             </section>
