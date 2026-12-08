@@ -52,7 +52,7 @@ export const PhotosCategoryPage = () => {
   const category = fromUrlSlug(categoryParam, getCategorySlugs());
   const subcategory = category ? fromUrlSlug(subcategoryParam, getSubcategorySlugs(category)) : undefined;
   const { images, isLoading } = usePortfolioCategoryImages(category, subcategory);
-  const { previews: subcategoryPreviews } = usePortfolioSubcategoryPreviews(subcategory ? undefined : category);
+  const { previews: subcategoryPreviews, isLoading: isLoadingSubcategories } =usePortfolioSubcategoryPreviews(subcategory ? undefined : category);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const categoryExists = !!category;
@@ -306,7 +306,7 @@ export const PhotosCategoryPage = () => {
               </button>
             ))}
           </div>
-        ) : subcategoryPreviews.length === 0 ? (
+        ) : !isLoadingSubcategories && subcategoryPreviews.length === 0 ? (
           <p className="py-20 text-center italic text-[#999]">{t('photos.not_found')}</p>
         ) : null}
       </motion.main>
