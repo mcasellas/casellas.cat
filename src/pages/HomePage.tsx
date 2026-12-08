@@ -88,7 +88,7 @@ const GlitchWord = ({ word }: { word: string }) => {
   );
 };
 
-export const GlitchTitle = ({ text }: { text: string }) => {
+const GlitchTitle = ({ text }: { text: string }) => {
   const words = text.split(' ');
 
   return (

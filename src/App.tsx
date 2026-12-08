@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { HomePage, GlitchTitle } from './pages/HomePage';
+import { HomePage } from './pages/HomePage';
 
 // Lazy load pages for better performance and smaller bundle size
 const CVPage = lazy(() => import('./pages/CVPage').then(m => ({ default: m.CVPage })));
@@ -15,15 +15,9 @@ const HolaPage = lazy(() => import('./pages/HolaPage').then(m => ({ default: m.H
 const PageLoader = () => {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 relative z-10">
-      <div className="text-center">
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[0.8] mb-4">
-          <GlitchTitle text={t('home.title')} />
-        </h1>
-        <p className="font-display italic text-base md:text-xl text-[#FFCC00] lowercase">
-          {t('common.loading')}…
-        </p>
-      </div>
+    <div role="status" className="min-h-screen flex items-center justify-center relative z-10">
+      <div className="size-12 rounded-full border-2 border-[#FFCC00]/20 border-t-[#FFCC00] animate-spin" />
+      <span className="sr-only">{t('common.loading')}…</span>
     </div>
   );
 };
