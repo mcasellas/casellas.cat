@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
 const SOCIALS = [
   { name: 'instagram', href: 'https://www.instagram.com/marc.casellas' },
@@ -21,7 +22,10 @@ export const Footer = ({ showUsageNotice }: { showUsageNotice?: boolean } = {}) 
       </div>
       <div className="flex flex-col md:items-end gap-1">
         {showUsageNotice && <span className="italic">{t('photos.usage_notice')}</span>}
-        <span>casellas.cat · {new Date().getFullYear()}</span>
+        <span>
+          casellas.cat · {new Date().getFullYear()} ·{' '}
+          <Link to="/legal" className="hover:text-[#FFCC00] transition-colors">{t('legal.link')}</Link>
+        </span>
       </div>
     </footer>
   );

@@ -8,6 +8,7 @@ import { HomePage, GlitchTitle } from './pages/HomePage';
 const CVPage = lazy(() => import('./pages/CVPage').then(m => ({ default: m.CVPage })));
 const PhotosPage = lazy(() => import('./pages/PhotosPage').then(m => ({ default: m.PhotosPage })));
 const PhotosCategoryPage = lazy(() => import('./pages/PhotosCategoryPage').then(m => ({ default: m.PhotosCategoryPage })));
+const LegalPage = lazy(() => import('./pages/LegalPage').then(m => ({ default: m.LegalPage })));
 const HolaPage = lazy(() => import('./pages/HolaPage').then(m => ({ default: m.HolaPage })));
 
 // Loading component for Suspense
@@ -46,6 +47,7 @@ function App() {
             <Route path="/photos/:category" element={<PhotosCategoryPage />} />
             <Route path="/photos/:category/:subcategory" element={<PhotosCategoryPage />} />
             <Route path="/hola" element={<HolaPage />} />
+            <Route path="/legal" element={<LegalPage />} />
             <Route path="/index.html" element={<Navigate to="/" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

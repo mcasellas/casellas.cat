@@ -120,11 +120,18 @@ export const PhotosCategoryPage = () => {
     if (!photoParam || images.length === 0) return;
     const index = images.findIndex((img) => img.filename === photoParam);
     if (index !== -1) setSelectedIndex(index);
+  }, [images, searchParams]);
+
+  // La URL segueix la foto oberta (?photo=<fitxer>), per poder-la enllaçar.
+  // Amb replace, per no omplir l'historial en passar fotos.
+  const showImage = (index: number | null) => {
+    setSelectedIndex(index);
     setSearchParams((params) => {
-      params.delete('photo');
+      if (index === null) params.delete('photo');
+      else params.set('photo', images[index].filename);
       return params;
     }, { replace: true });
-  }, [images, searchParams, setSearchParams]);
+  };
 
   useEffect(() => {
     if (selectedIndex === null) {
@@ -157,7 +164,7 @@ export const PhotosCategoryPage = () => {
       } else if (e.key === 'ArrowLeft') {
         prevImage();
       } else if (e.key === 'Escape') {
-        setSelectedIndex(null);
+        closeImage();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -165,11 +172,11 @@ export const PhotosCategoryPage = () => {
   }, [selectedIndex, images.length]);
 
   const openImage = (index: number) => {
-    setSelectedIndex(index);
+    showImage(index);
   };
 
   const closeImage = () => {
-    setSelectedIndex(null);
+    showImage(null);
     setDirection(0);
   };
 
@@ -177,7 +184,7 @@ export const PhotosCategoryPage = () => {
     e?.stopPropagation();
     if (selectedIndex !== null) {
       setDirection(1);
-      setSelectedIndex((selectedIndex + 1) % images.length);
+      showImage((selectedIndex + 1) % images.length);
     }
   };
 
@@ -185,7 +192,7 @@ export const PhotosCategoryPage = () => {
     e?.stopPropagation();
     if (selectedIndex !== null) {
       setDirection(-1);
-      setSelectedIndex((selectedIndex - 1 + images.length) % images.length);
+      showImage((selectedIndex - 1 + images.length) % images.length);
     }
   };
 

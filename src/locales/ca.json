@@ -164,5 +164,51 @@
       "sense_categoritzar": "Sense categoritzar"
     },
     "subcategories": {}
+  },
+  "legal": {
+    "link": "privacitat",
+    "title": "AVÍS LEGAL I PRIVACITAT",
+    "updated": "Última actualització: desembre de 2026",
+    "sections": {
+      "owner": {
+        "title": "Qui hi ha darrere",
+        "paragraphs": [
+          "casellas.cat és la web personal de Marc Casellas, sense publicitat ni venda de productes o serveis. La fotografia és una afició: no sóc fotògraf professional. Sóc el responsable del tractament de les dades. Contacte: {{email}}."
+        ]
+      },
+      "data": {
+        "title": "Quines dades es tracten",
+        "paragraphs": [
+          "GitHub i Cloudflare, que allotgen i protegeixen la web, tracten dades tècniques com la teva adreça IP, i poden fer-ho als Estats Units amb les garanties que preveu el RGPD. Les visites es compten amb Plausible, que no fa servir cookies ni t'identifica.",
+          "Si m'escrius, faig servir les teves dades només per respondre't. En tots els casos la base legal és el meu interès legítim (art. 6.1.f del RGPD), i les dades es conserven només el temps necessari."
+        ]
+      },
+      "cookies": {
+        "title": "Cookies i emmagatzematge local",
+        "paragraphs": [
+          "No hi ha cookies publicitàries ni de seguiment. Si tries un idioma, es desa al teu navegador (localStorage) per recordar-lo. Cloudflare pot fer servir cookies tècniques imprescindibles per a la seguretat."
+        ]
+      },
+      "rights": {
+        "title": "Els teus drets",
+        "paragraphs": [
+          "Pots demanar l'accés, la rectificació, la supressió, la limitació o la portabilitat de les teves dades, i oposar-te al tractament, escrivint a {{email}}. També pots presentar una reclamació a l'Agència Espanyola de Protecció de Dades (aepd.es)."
+        ]
+      },
+      "photos": {
+        "title": "Fotografies",
+        "paragraphs": [
+          "Les fotografies són de Marc Casellas, amb tots els drets reservats. No es poden reproduir sense autorització.",
+          "Si surts en alguna foto i vols que la retiri, escriu a {{email}} amb l'enllaç de la foto: obre-la i copia l'adreça del navegador, que n'inclou l'identificador."
+        ]
+      },
+      "credits": {
+        "title": "Crèdits",
+        "paragraphs": [
+          "Fons topogràfic: «Topography», de Steve Schoger (heropatterns.com), amb llicència CC BY 4.0, adaptat en color i opacitat.",
+          "Tipografies: Inter i Fraunces, amb llicència SIL Open Font License 1.1."
+        ]
+      }
+    }
   }
 }

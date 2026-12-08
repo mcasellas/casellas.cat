@@ -11,7 +11,7 @@ import { FEATURED_PHOTOS } from '../config/featuredPhotos';
 const glyphs = 'X/_[]*\\#%&+$@01█▒░';
 const fontFamilies = [
   'var(--font-sans)',
-  'var(--font-mono)',
+  'monospace',
   'serif',
   'system-ui'
 ];
@@ -143,36 +143,36 @@ export const HomePage = () => {
   };
 
   return (
-    <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">
-      <LanguageSwitcher className="justify-end mb-4 md:mb-2" />
+    <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:px-16 md:py-12 lg:px-20 relative z-10 selection:bg-[#FFCC00] selection:text-black">
+      <LanguageSwitcher className="justify-end mb-4 md:mb-6" />
 
-      <header className="mb-8 md:mb-12">
-        <h1 className="font-sans text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter leading-[0.8] mb-5 ml-[-0.05em]">
+      <header className="mb-8 md:mb-20">
+        <h1 className="font-sans text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter leading-[0.8] mb-5 md:mb-8 ml-[-0.05em]">
           <GlitchTitle text={t('home.title')} />
         </h1>
         <p className="text-base md:text-xl text-[#FFCC00]">{t('home.subtitle')}</p>
       </header>
 
-      <main className="flex-grow grid content-start grid-cols-1 lg:grid-cols-12 gap-10 md:gap-16 lg:gap-14">
+      <main className="flex-grow grid content-start grid-cols-1 lg:grid-cols-12 gap-10 md:gap-20">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8 }}
-          className="lg:col-span-5 flex flex-col gap-10 md:gap-14"
+          className="contents lg:col-span-5 lg:flex flex-col lg:gap-20"
         >
-          <div className="space-y-6">
-            <p className="font-light text-[1.35rem] md:text-[1.7rem] leading-[1.25] text-white">
-              <Trans i18nKey="home.p1" />{' '}
-              <Trans i18nKey="home.p2">
-                Sóc <em className="text-[#FFCC00]">enginyer informàtic</em> de professió, especialitzat en NetDevOps, monitoratge i automatització.
-              </Trans>
-            </p>
-            <p className="text-[1.05rem] md:text-lg leading-relaxed text-[#c8c8c8]">
-              <Trans i18nKey="home.p3" />
-            </p>
-          </div>
+          {/* A lg: presentació, p3 i enllaços. Per sota: presentació, fotos, enllaços i p3 */}
+          <p className="order-1 lg:order-none font-light text-[1.2rem] md:text-[1.7rem] leading-[1.25] md:leading-[1.4] text-white">
+            <Trans i18nKey="home.p1" />{' '}
+            <Trans i18nKey="home.p2">
+              Sóc <em className="text-[#FFCC00]">enginyer informàtic</em> de professió, especialitzat en NetDevOps, monitoratge i automatització.
+            </Trans>
+          </p>
 
-          <nav className="flex flex-col gap-3 md:gap-1">
+          <p className="order-4 lg:order-none lg:-mt-12 text-base md:text-lg leading-relaxed md:leading-[1.75] text-[#c8c8c8]">
+            <Trans i18nKey="home.p3" />
+          </p>
+
+          <nav className="order-3 lg:order-none flex flex-col gap-3 md:gap-4">
             {NAV_LINKS.map(link => {
               const inner = (
                 <>
@@ -184,7 +184,7 @@ export const HomePage = () => {
                   </span>
                 </>
               );
-              const cls = 'group flex flex-col md:flex-row md:items-baseline gap-x-4 gap-y-0.5 w-fit py-1 md:py-0';
+              const cls = 'group flex flex-col md:flex-row md:items-baseline lg:flex-col lg:items-start gap-x-4 gap-y-0.5 w-fit py-1 md:py-0';
               return link.external ? (
                 <a key={link.label} href={link.to} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
               ) : (
@@ -198,7 +198,7 @@ export const HomePage = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="lg:col-span-7"
+          className="order-2 lg:order-none lg:col-span-7"
         >
           <div className="grid grid-cols-2 gap-3 items-start md:hidden">
             {PHOTO_COLUMNS_SM.map((col, c) => (

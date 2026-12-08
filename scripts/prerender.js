@@ -29,7 +29,7 @@ const subcategoriesOf = (category) => {
 };
 
 const pages = [
-  'photos', 'cv', 'hola',
+  'photos', 'cv', 'hola', 'legal',
   ...categories.map(slug => `photos/${toUrlSlug(slug)}`),
   ...categories.flatMap(category => subcategoriesOf(category).map(sub => `photos/${toUrlSlug(category)}/${toUrlSlug(sub)}`)),
 ];

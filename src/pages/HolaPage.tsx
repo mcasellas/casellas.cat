@@ -55,7 +55,8 @@ export const HolaPage = () => {
         </motion.nav>
 
         <footer className="mt-12 text-sm text-[#999]">
-          casellas.cat · {new Date().getFullYear()}
+          casellas.cat · {new Date().getFullYear()} ·{' '}
+          <Link to="/legal" className="hover:text-[#FFCC00] transition-colors">{t('legal.link')}</Link>
         </footer>
       </div>
     </div>
