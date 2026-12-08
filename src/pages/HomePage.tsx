@@ -147,7 +147,8 @@ export const HomePage = () => {
       <LanguageSwitcher className="justify-end mb-4 md:mb-6" />
 
       <header className="mb-8 md:mb-20">
-        <h1 className="font-sans text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter leading-[0.8] mb-5 md:mb-8 ml-[-0.05em]">
+        {/* A partir de md la mida segueix l'amplada perquè el nom càpiga en una línia (el text fa ~8.04em) */}
+        <h1 className="font-sans text-6xl md:text-[length:min(8rem,calc((100vw-11rem)/8.1))] font-black tracking-tighter leading-[0.8] mb-5 md:mb-8 ml-[-0.05em]">
           <GlitchTitle text={t('home.title')} />
         </h1>
         <p className="text-base md:text-xl text-[#FFCC00]">{t('home.subtitle')}</p>
