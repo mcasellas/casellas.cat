@@ -5,10 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import ExifReader from 'exifreader';
 import { Camera, CircleDot, Clock, Info, Calendar, X, ChevronLeft, ChevronRight } from 'lucide-react';
-import { LanguageSwitcher } from '../components/LanguageSwitcher';
-import { StatusDot } from '../components/StatusDot';
 import { Footer } from '../components/Footer';
-import { Breadcrumbs } from '../components/Breadcrumbs';
+import { PageHeader } from '../components/PageHeader';
+import { AlbumCard } from '../components/AlbumCard';
 import {
   usePortfolioCategoryImages,
   usePortfolioSubcategoryPreviews,
@@ -20,10 +19,7 @@ const ImageWithPlaceholder = ({ src, alt }: { src: string, alt: string }) => {
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (
-    <div className="relative w-full h-full bg-black">
-      {!isLoaded && (
-        <div className="absolute inset-0 bg-black animate-pulse" />
-      )}
+    <div className="relative w-full h-full bg-[#161616]">
       <img
         src={src}
         alt={alt}
@@ -207,21 +203,21 @@ export const PhotosCategoryPage = () => {
     const dateDescription = exifData.DateTimeOriginal?.description || exifData.DateTime?.description || exifData.DateTimeDigitized?.description;
     const year = dateDescription ? dateDescription.toString().split(/[:\s]/)[0] : undefined;
 
-    if (model) items.push({ icon: <Camera size={14} />, value: model });
-    if (fNumber) items.push({ icon: <CircleDot size={14} />, value: fNumber });
-    if (exposureTime) items.push({ icon: <Clock size={14} />, value: exposureTime.includes('/') ? `${exposureTime}s` : `${exposureTime}s` });
-    if (iso) items.push({ icon: <Info size={14} />, value: `ISO ${iso}` });
-    if (year && /^\d{4}$/.test(year)) items.push({ icon: <Calendar size={14} />, value: year });
+    if (model) items.push({ icon: <Camera size={16} strokeWidth={1.5} />, value: model });
+    if (fNumber) items.push({ icon: <CircleDot size={16} strokeWidth={1.5} />, value: fNumber });
+    if (exposureTime) items.push({ icon: <Clock size={16} strokeWidth={1.5} />, value: `${exposureTime}s` });
+    if (iso) items.push({ icon: <Info size={16} strokeWidth={1.5} />, value: `ISO ${iso}` });
+    if (year && /^\d{4}$/.test(year)) items.push({ icon: <Calendar size={16} strokeWidth={1.5} />, value: year });
 
     if (items.length === 0) return null;
 
     return (
-      <div className="flex flex-wrap justify-center gap-4 items-center bg-black/60 backdrop-blur-md px-4 py-2 rounded-full text-xs font-mono text-[#ddd] text-center">
+      <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-base md:text-lg text-[#ddd]">
         {items.map((item, i) => (
-          <div key={i} className="flex items-center gap-1.5">
-            {item.icon}
-            <span>{item.value}</span>
-          </div>
+          <span key={i} className="flex items-center gap-2">
+            <span className="text-[#aaa]">{item.icon}</span>
+            {item.value}
+          </span>
         ))}
       </div>
     );
@@ -237,120 +233,62 @@ export const PhotosCategoryPage = () => {
     : '';
 
   return (
-    <div className="min-h-screen text-[#f0f0f0] font-sans flex flex-col p-6 md:p-12 relative z-10 selection:bg-white selection:text-black">
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 1.2, delay: 1, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute top-6 right-6 md:top-12 md:right-12 flex items-center gap-6 z-50"
-      >
-        <div className="hidden xl:flex text-[10px] font-mono tracking-widest text-[#444] uppercase flex-col items-end gap-1">
-          <span>41.9309° N, 2.2544° E</span>
-          <span>CATALUNYA</span>
-        </div>
-        <div className="hidden md:block">
-          <LanguageSwitcher />
-        </div>
-      </motion.div>
-
-      <motion.header
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, transition: { duration: 0.3 } }}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-        className="sticky top-0 z-30 -mx-6 md:-mx-12 -mt-6 md:-mt-12 px-6 md:px-12 pt-14 md:pt-12 pb-6 md:pb-8 mb-6 md:mb-8 md:pr-48 xl:pr-96 bg-[#0a0a0b]/90 backdrop-blur-md border-b border-white/5"
-      >
-        <Breadcrumbs items={[
+    <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">
+      <PageHeader
+        breadcrumbs={[
           { label: t('breadcrumb.home'), path: '/' },
           { label: t('breadcrumb.photos'), path: '/photos' },
           { label: categoryLabel, path: `/photos/${toUrlSlug(category!)}` },
           ...(subcategory ? [{ label: subcategoryLabel, path: `/photos/${toUrlSlug(category!)}/${toUrlSlug(subcategory)}` }] : []),
-        ]} />
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[0.8] mb-4">
-          {t('home.title')}
-        </h1>
-        <div className="text-sm md:text-xl font-mono text-[#FFCC00] uppercase flex items-center gap-3">
-          <StatusDot delay={0.8} />
-          {t('photos.category_label', { category: subcategory ? subcategoryLabel : categoryLabel })}
-        </div>
-      </motion.header>
+        ]}
+        subtitle={subcategory ? subcategoryLabel : categoryLabel}
+      />
 
-      <main className="flex-grow w-full max-w-none">
-        <motion.div
-           initial={{ opacity: 0, y: 30 }}
-           animate={{ opacity: 1, y: 0 }}
-           exit={{ opacity: 0, transition: { duration: 0.4 } }}
-           transition={{ duration: 1.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-           className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
-        >
-          {!subcategory && subcategoryPreviews.map((preview) => (
-            <Link
-              key={preview.slug}
-              to={`/photos/${toUrlSlug(category!)}/${toUrlSlug(preview.slug)}`}
-              className="bg-black rounded-sm overflow-hidden aspect-square relative group cursor-pointer select-none block"
-            >
-              <div className="relative w-full h-full bg-[#1a1a1a]">
-                {preview.thumb && (
-                  <img
-                    src={preview.thumb}
-                    alt={t(`photos.subcategories.${category}.${preview.slug}`, { defaultValue: humanizeSlug(preview.slug) })}
-                    className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-700 ease-in-out group-hover:scale-105"
-                    loading="lazy"
-                  />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
-              </div>
-              <div className="absolute bottom-0 left-0 w-full p-3 md:p-4 flex items-end justify-between">
-                <h3 className="text-base md:text-xl font-black tracking-tighter text-white uppercase">
-                  {t(`photos.subcategories.${category}.${preview.slug}`, { defaultValue: humanizeSlug(preview.slug) })}
-                </h3>
-                <span className="text-[10px] font-mono text-[#ccc] bg-black/50 backdrop-blur px-2 py-1 rounded-full">
-                  {preview.count}
-                </span>
-              </div>
-            </Link>
-          ))}
-          {isLoading ? (
-            Array.from({ length: 12 }).map((_, i) => (
+      <motion.main
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8 }}
+        className="flex-grow space-y-12 md:space-y-16"
+      >
+        {!subcategory && subcategoryPreviews.length > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 md:gap-x-4 gap-y-8">
+            {subcategoryPreviews.map((preview) => (
+              <Link key={preview.slug} to={`/photos/${toUrlSlug(category!)}/${toUrlSlug(preview.slug)}`} className="block">
+                <AlbumCard
+                  thumb={preview.thumb}
+                  label={t(`photos.subcategories.${category}.${preview.slug}`, { defaultValue: humanizeSlug(preview.slug) })}
+                  count={preview.count}
+                  aspect="aspect-square"
+                />
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {isLoading ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div key={i} className="bg-[#161616] aspect-square" />
+            ))}
+          </div>
+        ) : images.length > 0 ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
+            {images.map((img, index) => (
               <div
-                key={`skeleton-${i}`}
-                className="bg-[#1a1a1a] rounded-sm aspect-square relative overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full animate-[shimmer_1.5s_infinite]" />
-              </div>
-            ))
-          ) : images.length > 0 ? (
-            images.map((img, index) => (
-              <motion.div
                 key={index}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{
-                  duration: 0.4,
-                  delay: Math.min(index * 0.03, 0.8),
-                  ease: [0.16, 1, 0.3, 1]
-                }}
                 onClick={() => openImage(index)}
                 onContextMenu={(e) => e.preventDefault()}
-                className="bg-black rounded-sm overflow-hidden aspect-square relative group cursor-pointer select-none"
-               >
-                 <ImageWithPlaceholder
-                   src={img.thumb}
-                   alt={`${categoryLabel} ${index}`}
-                 />
-                 <div className="absolute inset-0 z-10" onContextMenu={(e) => e.preventDefault()}></div>
-              </motion.div>
-            ))
-          ) : subcategoryPreviews.length === 0 ? (
-             <div className="col-span-full py-20 text-center flex flex-col items-center justify-center border border-dashed border-[#333] rounded-sm">
-               <span className="text-2xl mb-4">📷</span>
-               <p className="text-[#666] font-mono text-sm max-w-md">
-                 {t('photos.not_found')}
-               </p>
-             </div>
-          ) : null}
-        </motion.div>
-      </main>
+                className="aspect-square relative group cursor-pointer select-none overflow-hidden"
+              >
+                <ImageWithPlaceholder src={img.thumb} alt={`${categoryLabel} ${index + 1}`} />
+                <div className="absolute inset-0 z-10" onContextMenu={(e) => e.preventDefault()}></div>
+              </div>
+            ))}
+          </div>
+        ) : subcategoryPreviews.length === 0 ? (
+          <p className="py-20 text-center italic text-[#999]">{t('photos.not_found')}</p>
+        ) : null}
+      </motion.main>
 
       <Footer showUsageNotice />
 
@@ -364,10 +302,10 @@ export const PhotosCategoryPage = () => {
             onClick={closeImage}
           >
             <button
-              className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors bg-black/50 p-2 rounded-full z-50 cursor-pointer"
+              className="absolute top-4 right-4 md:top-6 md:right-6 text-white/60 hover:text-white transition-colors p-2 z-50 cursor-pointer"
               onClick={closeImage}
             >
-              <X size={24} />
+              <X size={26} strokeWidth={1.25} />
             </button>
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -383,10 +321,10 @@ export const PhotosCategoryPage = () => {
               </div>
 
               <button
-                className="hidden md:flex absolute left-8 top-1/2 -translate-y-1/2 p-2 text-white/50 hover:text-white transition-colors bg-black/30 rounded-full cursor-pointer z-50 pointer-events-auto"
+                className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 p-2 text-white/40 hover:text-white transition-colors cursor-pointer z-50 pointer-events-auto"
                 onClick={prevImage}
               >
-                <ChevronLeft size={36} />
+                <ChevronLeft size={40} strokeWidth={1} />
               </button>
 
               <div
@@ -455,7 +393,7 @@ export const PhotosCategoryPage = () => {
                       onPointerCancel={handlePanPointerUp}
                       draggable={false}
                       onDragStart={(e) => e.preventDefault()}
-                      className="max-w-full max-h-full object-contain rounded-sm shadow-2xl select-none"
+                      className="max-w-full max-h-full object-contain select-none"
                       style={{
                         transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
                         transition: isPanning ? 'none' : 'transform 0.25s ease-out',
@@ -468,10 +406,10 @@ export const PhotosCategoryPage = () => {
               </div>
 
               <button
-                className="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 p-2 text-white/50 hover:text-white transition-colors bg-black/30 rounded-full cursor-pointer z-50 pointer-events-auto"
+                className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 p-2 text-white/40 hover:text-white transition-colors cursor-pointer z-50 pointer-events-auto"
                 onClick={nextImage}
               >
-                <ChevronRight size={36} />
+                <ChevronRight size={40} strokeWidth={1} />
               </button>
 
               <div className="mt-6 w-full flex justify-center px-4 pointer-events-auto" onClick={(e) => e.stopPropagation()}>

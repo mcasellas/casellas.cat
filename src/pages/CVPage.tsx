@@ -1,221 +1,196 @@
+import { Fragment, ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { useTranslation, Trans } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { LanguageSwitcher } from '../components/LanguageSwitcher';
-import { StatusDot } from '../components/StatusDot';
 import { Footer } from '../components/Footer';
-import { Breadcrumbs } from '../components/Breadcrumbs';
+import { PageHeader } from '../components/PageHeader';
+
+const linkClass = 'text-[#FFCC00] underline decoration-[#FFCC00]/40 underline-offset-4 hover:decoration-[#FFCC00]';
+const strongClass = 'text-white font-normal';
+
+// Una secció del CV: el títol a l'esquerra (a sobre, en mòbil) i el contingut a la dreta.
+const Section = ({ title, children }: { title: ReactNode; children: ReactNode }) => (
+  <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-12 border-t border-white/10 pt-8 md:pt-10">
+    <h2 className="lg:col-span-3 font-light text-2xl md:text-3xl text-white">{title}</h2>
+    <div className="lg:col-span-9 space-y-10">{children}</div>
+  </section>
+);
+
+// Una entrada (feina, estudis, voluntariat): càrrec, on i quan, i el detall.
+const Entry = ({ role, href, place, date, children }: { role: ReactNode; href: string; place: ReactNode; date: ReactNode; children: ReactNode }) => (
+  <div>
+    <h3 className="font-light text-xl md:text-2xl text-white">{role}</h3>
+    <p className="italic text-[#aaa] mt-1 mb-4">
+      <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-[#FFCC00] transition-colors">{place}</a>
+      {' · '}{date}
+    </p>
+    {children}
+  </div>
+);
+
+// Línia temporal: una línia vertical fina amb una marca a cada etapa.
+// L'etapa actual porta la marca plena en groc; les anteriors, buida en gris.
+const Timeline = ({ children }: { children: ReactNode }) => (
+  <ol className="relative ml-[5px] border-l border-white/15 space-y-12">{children}</ol>
+);
+
+const TimelineItem = ({ current = false, children }: { current?: boolean; children: ReactNode }) => (
+  <li className="relative pl-7 md:pl-9">
+    <span
+      aria-hidden="true"
+      className={`absolute -left-[6px] top-[0.55rem] md:top-[0.7rem] w-[11px] h-[11px] rounded-full border ${
+        current ? 'bg-[#FFCC00] border-[#FFCC00]' : 'bg-[#0a0a0b] border-[#999]'
+      }`}
+    />
+    {children}
+  </li>
+);
+
+const List = ({ children }: { children: ReactNode }) => (
+  <ul className="space-y-2 text-[#c8c8c8] leading-relaxed">{children}</ul>
+);
+
+const Item = ({ children }: { children: ReactNode }) => (
+  <li className="pl-5 relative before:content-['–'] before:absolute before:left-0 before:text-[#777]">{children}</li>
+);
+
+const Row = ({ label, children }: { label: ReactNode; children: ReactNode }) => (
+  <div className="grid grid-cols-1 sm:grid-cols-[12rem_1fr] gap-x-6 gap-y-0.5 py-2.5 border-b border-white/5 last:border-0">
+    <dt className="italic text-[#aaa]">{label}</dt>
+    <dd className="text-[#ddd]">{children}</dd>
+  </div>
+);
+
+const ExperienceItems = ({ id }: { id: string }) => {
+  const { t } = useTranslation();
+  return (
+    <List>
+      {(t(`cv.experience.${id}.items`, { returnObjects: true }) as string[]).map((_, i) => (
+        <Fragment key={i}>
+          <Item>
+            <Trans i18nKey={`cv.experience.${id}.items.${i}`}>
+              <span /><strong className={strongClass} /><em />
+            </Trans>
+          </Item>
+        </Fragment>
+      ))}
+    </List>
+  );
+};
 
 export const CVPage = () => {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen text-[#f0f0f0] font-sans flex flex-col p-6 md:p-12 relative z-10 selection:bg-white selection:text-black">
-      <motion.div 
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 1.2, delay: 1, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute top-6 right-6 md:top-12 md:right-12 flex items-center gap-6 z-50"
-      >
-        <div className="hidden xl:flex text-[10px] font-mono tracking-widest text-[#888] uppercase flex-col items-end gap-1">
-          <span>41.9309° N, 2.2544° E</span>
-          <span>{t('common.location_country')}</span>
-        </div>
-        <div className="hidden md:block">
-          <LanguageSwitcher />
-        </div>
-      </motion.div>
-
-      <motion.header
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, transition: { duration: 0.3 } }}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-        className="sticky top-0 z-30 -mx-6 md:-mx-12 -mt-6 md:-mt-12 px-6 md:px-12 pt-14 md:pt-12 pb-6 md:pb-8 mb-6 md:mb-8 md:pr-48 xl:pr-96 bg-[#0a0a0b]/90 backdrop-blur-md border-b border-white/5"
-      >
-        <Breadcrumbs items={[
+    <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">
+      <PageHeader
+        breadcrumbs={[
           { label: t('breadcrumb.home'), path: '/' },
           { label: t('breadcrumb.cv'), path: '/cv' },
-        ]} />
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[0.8] mb-4 ml-[-0.05em]">
-          <Trans i18nKey="home.title" />
-        </h1>
-        <div className="text-sm md:text-xl font-mono text-[#FFCC00] flex items-center gap-3">
-          <StatusDot delay={0.8} />
-          <Trans i18nKey="cv.title" />
-        </div>
-      </motion.header>
+        ]}
+        subtitle={t('cv.title')}
+      />
 
-      <main className="flex-grow w-full max-w-none">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, transition: { duration: 0.4 } }}
-          transition={{ duration: 1.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-[#0a0a0b]/70  rounded-sm p-6 md:p-10 border border-[#222] font-sans text-[#ddd] w-full"
-        >
-          <div className="space-y-12">
-            {/* About Me */}
-            <section>
-              <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2"><span className="text-xl">🚀</span> <Trans i18nKey="cv.about.title" /></h2>
-              <p className="leading-relaxed text-[#aaa] font-light mb-4">
-                <Trans i18nKey="cv.about.p1">
-                  Computer Engineer (UPC) specialized in <span className="text-white font-medium">infrastructure monitoring, automation</span>, and the deployment of critical services (<span className="text-white font-medium">NetDevOps</span>). Strong background in <span className="text-white font-medium">Python</span> and <span className="text-white font-medium">Cloud environments (GCP/Docker)</span>. Passionate about observability, operational efficiency, and network security.
-                </Trans>
-              </p>
-              <p className="leading-relaxed text-[#aaa] font-light"><Trans i18nKey="cv.about.p2" /></p>
-            </section>
+      <motion.main
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8 }}
+        className="flex-grow space-y-12 md:space-y-16 text-[1.05rem]"
+      >
+        <Section title={<Trans i18nKey="cv.about.title" />}>
+          <div className="space-y-4">
+            <p className="font-light text-[1.3rem] md:text-[1.55rem] leading-[1.35] text-white">
+              <Trans i18nKey="cv.about.p1">
+                Computer Engineer (UPC) specialized in <em className="text-[#FFCC00]">infrastructure monitoring, automation</em>, and the deployment of critical services (<em className="text-[#FFCC00]">NetDevOps</em>). Strong background in <em className="text-[#FFCC00]">Python</em> and <em className="text-[#FFCC00]">Cloud environments (GCP/Docker)</em>. Passionate about observability, operational efficiency, and network security.
+              </Trans>
+            </p>
+            <p className="text-[#c8c8c8]"><Trans i18nKey="cv.about.p2" /></p>
+          </div>
+        </Section>
 
-            {/* Experience */}
-            <section>
-              <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2 border-t border-[#333] pt-8"><span className="text-xl">💼</span> <Trans i18nKey="cv.experience.title" /></h2>
-              
-              <div className="space-y-8">
-                <div className="relative pl-4 border-l border-[#333]">
-                  <div className="absolute w-2 h-2 bg-[#FFCC00] rounded-full -left-[4.5px] top-2"></div>
-                  <h3 className="text-lg font-semibold text-white"><Trans i18nKey="cv.experience.adamo.role" /></h3>
-                  <p className="text-sm font-mono text-[#888] mb-3"><a href="https://adamo.es" target="_blank" rel="noopener noreferrer" className="text-[#FFCC00] hover:underline">@ <Trans i18nKey="cv.experience.adamo.company" /></a> • <Trans i18nKey="cv.experience.adamo.date" /></p>
-                  <ul className="space-y-2 text-[#aaa] font-light text-sm list-none">
-                    {(t('cv.experience.adamo.items', { returnObjects: true }) as string[]).map((item, i) => (
-                      <li key={i}>
-                        <span className="mr-2">{['⚙️', '🖥️', '🔄', '🛡️', '🧪', '📊'][i] || '•'}</span>
-                        <Trans i18nKey={`cv.experience.adamo.items.${i}`}>
-                          <span /><strong className="text-[#ddd] font-medium" /><em />
-                        </Trans>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+        <Section title={<Trans i18nKey="cv.experience.title" />}>
+          <Timeline>
+            <TimelineItem current>
+              <Entry role={<Trans i18nKey="cv.experience.adamo.role" />} href="https://adamo.es" place={<Trans i18nKey="cv.experience.adamo.company" />} date={<Trans i18nKey="cv.experience.adamo.date" />}>
+                <ExperienceItems id="adamo" />
+              </Entry>
+            </TimelineItem>
+            <TimelineItem>
+              <Entry role={<Trans i18nKey="cv.experience.vera.role" />} href="https://somvera.cat" place={<Trans i18nKey="cv.experience.vera.company" />} date={<Trans i18nKey="cv.experience.vera.date" />}>
+                <ExperienceItems id="vera" />
+              </Entry>
+            </TimelineItem>
+            <TimelineItem>
+              <Entry role={<Trans i18nKey="cv.experience.adamo_noc.role" />} href="https://adamo.es" place={<Trans i18nKey="cv.experience.adamo_noc.company" />} date={<Trans i18nKey="cv.experience.adamo_noc.date" />}>
+                <ExperienceItems id="adamo_noc" />
+              </Entry>
+            </TimelineItem>
+          </Timeline>
+        </Section>
 
-                <div className="relative pl-4 border-l border-[#333]">
-                  <div className="absolute w-2 h-2 bg-[#555] rounded-full -left-[4.5px] top-2"></div>
-                  <h3 className="text-lg font-semibold text-white"><Trans i18nKey="cv.experience.vera.role" /></h3>
-                  <p className="text-sm font-mono text-[#888] mb-3"><a href="https://somvera.cat" target="_blank" rel="noopener noreferrer" className="text-white hover:underline">@ <Trans i18nKey="cv.experience.vera.company" /></a> • <Trans i18nKey="cv.experience.vera.date" /></p>
-                  <ul className="space-y-2 text-[#aaa] font-light text-sm list-none">
-                    {(t('cv.experience.vera.items', { returnObjects: true }) as string[]).map((item, i) => (
-                      <li key={i}>
-                        <span className="mr-2">{['🗺️', '👁️', '📡'][i] || '•'}</span>
-                        <Trans i18nKey={`cv.experience.vera.items.${i}`}>
-                          <span /><strong className="text-[#ddd] font-medium" /><em />
-                        </Trans>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+        <Section title={<Trans i18nKey="cv.skills.title" />}>
+          <dl>
+            <Row label={<Trans i18nKey="cv.skills.development" />}>Python, SQL, JavaScript, C++, PHP, FastAPI, Flask, Jinja, HTML</Row>
+            <Row label={<Trans i18nKey="cv.skills.infrastructure" />}>Docker, Git, Linux (Debian, Ubuntu, Rocky Linux)</Row>
+            <Row label={<Trans i18nKey="cv.skills.cloud" />}>Google Cloud (GCP), BigQuery, Proxmox, VMware</Row>
+            <Row label={<Trans i18nKey="cv.skills.networking" />}>OSPF, BGP, DHCP, DNS, SIP, GPON, DWDM</Row>
+            <Row label={<Trans i18nKey="cv.skills.vendors" />}>Huawei, Cisco, PaloAlto, Nokia, ZTE, FiberHome, MikroTik</Row>
+          </dl>
+        </Section>
 
-                <div className="relative pl-4 border-l border-[#333]">
-                  <div className="absolute w-2 h-2 bg-[#555] rounded-full -left-[4.5px] top-2"></div>
-                  <h3 className="text-lg font-semibold text-white"><Trans i18nKey="cv.experience.adamo_noc.role" /></h3>
-                  <p className="text-sm font-mono text-[#888] mb-3"><a href="https://adamo.es" target="_blank" rel="noopener noreferrer" className="text-white hover:underline">@ <Trans i18nKey="cv.experience.adamo_noc.company" /></a> • <Trans i18nKey="cv.experience.adamo_noc.date" /></p>
-                  <ul className="space-y-2 text-[#aaa] font-light text-sm list-none">
-                    {(t('cv.experience.adamo_noc.items', { returnObjects: true }) as string[]).map((item, i) => (
-                      <li key={i}>
-                        <span className="mr-2">{['🏗️', '🚨', '📈'][i] || '•'}</span>
-                        <Trans i18nKey={`cv.experience.adamo_noc.items.${i}`}>
-                          <span /><strong className="text-[#ddd] font-medium" /><em />
-                        </Trans>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </section>
-
-            {/* Technical Skills */}
-            <section>
-              <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2 border-t border-[#333] pt-8"><span className="text-xl">🛠️</span> <Trans i18nKey="cv.skills.title" /></h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                <div className="bg-[#1a1a1a] p-4 rounded-sm border border-[#2a2a2a]">
-                  <h3 className="font-semibold text-white mb-2"><Trans i18nKey="cv.skills.development" /></h3>
-                  <p className="text-[#aaa] font-light">Python, SQL, JavaScript, C++, PHP, FastAPI, Flask, Jinja, HTML</p>
-                </div>
-                <div className="bg-[#1a1a1a] p-4 rounded-sm border border-[#2a2a2a]">
-                  <h3 className="font-semibold text-white mb-2"><Trans i18nKey="cv.skills.infrastructure" /></h3>
-                  <p className="text-[#aaa] font-light">Docker, Git, Linux (Debian, Ubuntu, Rocky Linux)</p>
-                </div>
-                <div className="bg-[#1a1a1a] p-4 rounded-sm border border-[#2a2a2a]">
-                  <h3 className="font-semibold text-white mb-2"><Trans i18nKey="cv.skills.cloud" /></h3>
-                  <p className="text-[#aaa] font-light">Google Cloud (GCP), BigQuery, Proxmox, VMware</p>
-                </div>
-                <div className="bg-[#1a1a1a] p-4 rounded-sm border border-[#2a2a2a]">
-                  <h3 className="font-semibold text-white mb-2"><Trans i18nKey="cv.skills.networking" /></h3>
-                  <p className="text-[#aaa] font-light">OSPF, BGP, DHCP, DNS, SIP, GPON, DWDM</p>
-                </div>
-                <div className="bg-[#1a1a1a] p-4 rounded-sm border border-[#2a2a2a] md:col-span-2">
-                  <h3 className="font-semibold text-white mb-2"><Trans i18nKey="cv.skills.vendors" /></h3>
-                  <p className="text-[#aaa] font-light">Huawei, Cisco, PaloAlto, Nokia, ZTE, FiberHome, MikroTik</p>
-                </div>
-              </div>
-            </section>
-
-            {/* Education */}
-            <section>
-              <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2 border-t border-[#333] pt-8"><span className="text-xl">🎓</span> <Trans i18nKey="cv.education.title" /></h2>
-              <div className="space-y-8">
-                <div className="relative pl-4 border-l border-[#333]">
-                  <div className="absolute w-2 h-2 bg-[#555] rounded-full -left-[4.5px] top-2"></div>
-                  <h3 className="text-lg font-semibold text-white"><Trans i18nKey="cv.education.degree" /></h3>
-                  <p className="text-sm font-mono text-[#888] mb-3"><a href="https://www.upc.edu" target="_blank" rel="noopener noreferrer" className="text-white hover:underline">@ <Trans i18nKey="cv.education.university" /></a> • <Trans i18nKey="cv.education.date" /></p>
-                  <p className="text-sm text-[#aaa] font-light italic mb-2"><Trans i18nKey="cv.education.major" /></p>
-                  <p className="text-[#aaa] font-light text-sm">
-                    <Trans i18nKey="cv.education.thesis">
-                      <strong className="text-[#ddd] font-medium">Thesis:</strong> <a href="https://upcommons.upc.edu/handle/2117/344879" target="_blank" rel="noopener noreferrer" className="text-[#FFCC00] hover:underline">QoS implementation in an ISP</a> – Implementation of quality of service policies for residential traffic.
-                    </Trans>
+        <Section title={<Trans i18nKey="cv.education.title" />}>
+          <Timeline>
+            <TimelineItem>
+              <Entry role={<Trans i18nKey="cv.education.degree" />} href="https://www.upc.edu" place={<Trans i18nKey="cv.education.university" />} date={<Trans i18nKey="cv.education.date" />}>
+                <div className="space-y-2 text-[#c8c8c8] leading-relaxed">
+                  <p className="italic"><Trans i18nKey="cv.education.major" /></p>
+                  <p>
+                    <Trans
+                      i18nKey="cv.education.thesis"
+                      components={{
+                        1: <strong className={strongClass} />,
+                        3: <a href="https://upcommons.upc.edu/handle/2117/344879" target="_blank" rel="noopener noreferrer" className={linkClass} />,
+                      }}
+                    />
                   </p>
                 </div>
-              </div>
-            </section>
+              </Entry>
+            </TimelineItem>
+          </Timeline>
+        </Section>
 
-            {/* Projects & Volunteering */}
-            <section>
-              <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2 border-t border-[#333] pt-8"><span className="text-xl">📻</span> <Trans i18nKey="cv.volunteering.title" /></h2>
-              <div className="space-y-8">
-                <div className="relative pl-4 border-l border-[#333]">
-                  <div className="absolute w-2 h-2 bg-[#555] rounded-full -left-[4.5px] top-2"></div>
-                  <h3 className="text-lg font-semibold text-white"><Trans i18nKey="cv.volunteering.radio.role" /></h3>
-                  <p className="text-sm font-mono text-[#888] mb-3"><a href="https://radiovoltrega.com" target="_blank" rel="noopener noreferrer" className="text-white hover:underline">@ <Trans i18nKey="cv.volunteering.radio.company" /></a> • <Trans i18nKey="cv.volunteering.radio.date" /></p>
-                  <ul className="list-disc list-inside text-sm text-[#aaa] font-light mt-2 space-y-1">
-                    <li><Trans i18nKey="cv.volunteering.radio.item1" /></li>
-                    <li><Trans i18nKey="cv.volunteering.radio.item2" /></li>
-                    <li>
-                      <Trans i18nKey="cv.volunteering.radio.item3">
-                        Co-presentador del programa <a href="https://radiovoltrega.com/endramaliats" target="_blank" rel="noopener noreferrer" className="text-[#FFCC00] hover:underline">Endramaliats</a>.
-                      </Trans>
-                    </li>
-                  </ul>
-                </div>
-                <div className="relative pl-4 border-l border-[#333]">
-                  <div className="absolute w-2 h-2 bg-[#555] rounded-full -left-[4.5px] top-2"></div>
-                  <h3 className="text-lg font-semibold text-white"><Trans i18nKey="cv.volunteering.photography.role" /></h3>
-                  <p className="text-sm font-mono text-[#888] mb-3"><a href="https://afvoltreganes.cat" target="_blank" rel="noopener noreferrer" className="text-white hover:underline">@ <Trans i18nKey="cv.volunteering.photography.company" /></a> • <Trans i18nKey="cv.volunteering.photography.date" /></p>
-                  <ul className="list-disc list-inside text-sm text-[#aaa] font-light mt-2 space-y-1">
-                    <li><Trans i18nKey="cv.volunteering.photography.item1">Portfolio available at <Link to="/photos" className="text-[#FFCC00] hover:underline">casellas.cat</Link>.</Trans></li>
-                  </ul>
-                </div>
-              </div>
-            </section>
+        <Section title={<Trans i18nKey="cv.volunteering.title" />}>
+          <Entry role={<Trans i18nKey="cv.volunteering.radio.role" />} href="https://radiovoltrega.com" place={<Trans i18nKey="cv.volunteering.radio.company" />} date={<Trans i18nKey="cv.volunteering.radio.date" />}>
+            <List>
+              <Item><Trans i18nKey="cv.volunteering.radio.item1" /></Item>
+              <Item><Trans i18nKey="cv.volunteering.radio.item2" /></Item>
+              <Item>
+                <Trans i18nKey="cv.volunteering.radio.item3">
+                  Co-presentador del programa <a href="https://radiovoltrega.com/endramaliats" target="_blank" rel="noopener noreferrer" className={linkClass}>Endramaliats</a>.
+                </Trans>
+              </Item>
+            </List>
+          </Entry>
+          <Entry role={<Trans i18nKey="cv.volunteering.photography.role" />} href="https://afvoltreganes.cat" place={<Trans i18nKey="cv.volunteering.photography.company" />} date={<Trans i18nKey="cv.volunteering.photography.date" />}>
+            <List>
+              <Item><Trans i18nKey="cv.volunteering.photography.item1">Portfolio available at <Link to="/photos" className={linkClass}>casellas.cat</Link>.</Trans></Item>
+            </List>
+          </Entry>
+        </Section>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 border-t border-[#333] pt-8">
-              {/* Languages */}
-              <section>
-                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2"><span className="text-xl">🗣️</span> <Trans i18nKey="cv.languages.title" /></h2>
-                <ul className="list-disc list-inside text-sm text-[#aaa] font-light space-y-1">
-                  <li><strong className="text-[#ddd] font-medium"><Trans i18nKey="cv.languages.catalan" />:</strong> <Trans i18nKey="cv.languages.native" /></li>
-                  <li><strong className="text-[#ddd] font-medium"><Trans i18nKey="cv.languages.spanish" />:</strong> <Trans i18nKey="cv.languages.native" /></li>
-                  <li><strong className="text-[#ddd] font-medium"><Trans i18nKey="cv.languages.english" />:</strong> <Trans i18nKey="cv.languages.advanced" /></li>
-                </ul>
-              </section>
+        <Section title={<Trans i18nKey="cv.languages.title" />}>
+          <dl>
+            <Row label={<Trans i18nKey="cv.languages.catalan" />}><Trans i18nKey="cv.languages.native" /></Row>
+            <Row label={<Trans i18nKey="cv.languages.spanish" />}><Trans i18nKey="cv.languages.native" /></Row>
+            <Row label={<Trans i18nKey="cv.languages.english" />}><Trans i18nKey="cv.languages.advanced" /></Row>
+          </dl>
+        </Section>
 
-              {/* Others */}
-              <section>
-                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2"><span className="text-xl">🚘</span> <Trans i18nKey="cv.others.title" /></h2>
-                <ul className="list-disc list-inside text-sm text-[#aaa] font-light space-y-1">
-                  <li><strong className="text-[#ddd] font-medium"><Trans i18nKey="cv.others.driving" />:</strong> <Trans i18nKey="cv.others.license_b" /></li>
-                </ul>
-              </section>
-            </div>
-          </div>
-        </motion.div>
-      </main>
+        <Section title={<Trans i18nKey="cv.others.title" />}>
+          <dl>
+            <Row label={<Trans i18nKey="cv.others.driving" />}><Trans i18nKey="cv.others.license_b" /></Row>
+          </dl>
+        </Section>
+      </motion.main>
 
       <Footer />
     </div>

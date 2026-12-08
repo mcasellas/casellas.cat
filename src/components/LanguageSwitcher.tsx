@@ -1,20 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { Globe } from 'lucide-react';
 
-export const LanguageSwitcher = ({ className = "" }: { className?: string }) => {
+export const LanguageSwitcher = ({ className = '' }: { className?: string }) => {
   const { i18n } = useTranslation();
-  
-  const toggleLanguage = () => {
-    i18n.changeLanguage(i18n.language.startsWith('ca') ? 'en' : 'ca');
-  };
+  const isCa = i18n.language.startsWith('ca');
+  const btn = (active: boolean) =>
+    `cursor-pointer px-2 py-2 transition-colors ${active ? 'text-white' : 'text-[#999] hover:text-white'}`;
 
   return (
-    <button 
-      onClick={toggleLanguage}
-      className={`bg-[#1a1a1a]/80 backdrop-blur-sm border border-[#333] text-[#888] hover:text-white px-3 py-1.5 rounded-full font-mono text-[10px] flex items-center gap-2 transition-colors uppercase tracking-widest cursor-pointer ${className}`}
-    >
-      <Globe size={12} />
-      {i18n.language.startsWith('ca') ? 'CA' : 'EN'}
-    </button>
+    <div className={`flex items-center text-sm -mr-2 ${className}`}>
+      <button onClick={() => i18n.changeLanguage('ca')} className={btn(isCa)}>ca</button>
+      <span className="text-[#666]">/</span>
+      <button onClick={() => i18n.changeLanguage('en')} className={btn(!isCa)}>en</button>
+    </div>
   );
 };

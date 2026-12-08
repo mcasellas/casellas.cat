@@ -1,10 +1,9 @@
 import { useState, useEffect, Fragment } from 'react';
 import { toUrlSlug } from '../utils/humanizeSlug';
-import { motion } from 'motion/react';
 import { useTranslation, Trans } from 'react-i18next';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
-import { StatusDot } from '../components/StatusDot';
 import { Footer } from '../components/Footer';
 import { useFeaturedPhotoThumbs } from '../hooks/usePortfolioImages';
 import { FEATURED_PHOTOS } from '../config/featuredPhotos';
@@ -102,159 +101,120 @@ export const GlitchTitle = ({ text }: { text: string }) => {
   );
 };
 
+// Mateix ordre que FEATURED_PHOTOS.
+const PHOTO_META = [
+  { tag: 'home.tags.traditions', aspect: 'aspect-[4/5]' },
+  { tag: 'home.tags.nature', aspect: 'aspect-[3/2]' },
+  { tag: 'home.tags.catalonia', aspect: 'aspect-[4/5]' },
+  { tag: 'home.tags.travel', aspect: 'aspect-[3/2]' },
+  { tag: 'home.tags.street', aspect: 'aspect-square' },
+];
+// Mòbil: dues columnes iguals. A partir de md: tres columnes iguals, cada una més avall.
+const PHOTO_COLUMNS_SM = [[0, 3, 1], [2, 4]];
+const PHOTO_COLUMNS_MD = [[0, 3], [1, 4], [2]];
+const COLUMN_OFFSET_SM = ['', 'mt-12'];
+const COLUMN_OFFSET_MD = ['', 'mt-16', 'mt-32'];
+
+const NAV_LINKS = [
+  { to: '/cv', label: 'home.links.cv', desc: 'home.links.cv_desc', external: false },
+  { to: '/photos', label: 'home.links.photos', desc: 'home.links.photos_desc', external: false },
+  { to: 'https://radiovoltrega.com/endramaliats', label: 'home.links.podcast', desc: 'home.links.podcast_desc', external: true },
+];
+
 export const HomePage = () => {
   const { t } = useTranslation();
-  const location = useLocation();
   const thumbs = useFeaturedPhotoThumbs(FEATURED_PHOTOS);
 
-  return (
-    <div className="min-h-screen text-[#f0f0f0] font-sans flex flex-col p-6 md:p-12 relative z-10 selection:bg-white selection:text-black">
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 1.2, delay: 1, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute top-6 right-6 md:top-12 md:right-12 flex items-center gap-6 z-50"
-      >
-        <div className="hidden xl:flex text-[10px] font-mono tracking-widest text-[#888] uppercase flex-col items-end gap-1">
-          <span>41.9309° N, 2.2544° E</span>
-          <span>{t('common.location_country')}</span>
+  const photo = (i: number) => {
+    const p = FEATURED_PHOTOS[i];
+    const tag = t(PHOTO_META[i].tag);
+    const href = `/photos/${toUrlSlug(p.category)}${p.subcategory ? `/${toUrlSlug(p.subcategory)}` : ''}?photo=${encodeURIComponent(p.filename)}`;
+    return (
+      <Link key={p.filename} to={href} className="group block">
+        <div className={`relative bg-[#161616] overflow-hidden ${PHOTO_META[i].aspect}`}>
+          <img
+            src={thumbs[i]}
+            alt={`${tag} - ${t('common.photography_by')}`}
+            className="absolute inset-0 w-full h-full object-cover transition-[filter] duration-500 group-hover:brightness-110"
+          />
         </div>
-        <div className="hidden md:block">
-          <LanguageSwitcher />
-        </div>
-      </motion.div>
+      </Link>
+    );
+  };
 
-      <motion.header
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, transition: { duration: 0.3 } }}
-        transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }}
-        className="mb-6 md:mb-10 mt-8 md:mt-0 md:pr-48 xl:pr-96"
-      >
-        <h1 className="text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter leading-[0.8] mb-4 ml-[-0.05em]">
+  return (
+    <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">
+      <LanguageSwitcher className="justify-end mb-4 md:mb-2" />
+
+      <header className="mb-8 md:mb-12">
+        <h1 className="font-sans text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter leading-[0.8] mb-5 ml-[-0.05em]">
           <GlitchTitle text={t('home.title')} />
         </h1>
-        <div className="text-sm md:text-xl font-mono text-[#FFCC00] flex items-center gap-3">
-          <StatusDot delay={0.8} />
-          <Trans i18nKey="home.subtitle" />
-        </div>
-      </motion.header>
+        <p className="text-base md:text-xl text-[#FFCC00]">{t('home.subtitle')}</p>
+      </header>
 
-      <main className="flex-grow grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <main className="flex-grow grid content-start grid-cols-1 lg:grid-cols-12 gap-10 md:gap-16 lg:gap-14">
         <motion.div
-          initial={{ opacity: 0, x: -40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-5 flex flex-col justify-between border-t border-[#222] pt-8"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8 }}
+          className="lg:col-span-5 flex flex-col gap-10 md:gap-14"
         >
-          <div className="space-y-6 mb-10 lg:mb-15">
-            <p className="text-base md:text-lg leading-relaxed text-[#aaa] font-light max-w-xl">
-              <Trans i18nKey="home.p1" />
-            </p>
-            <p className="text-base md:text-lg leading-relaxed text-[#aaa] font-light max-w-xl">
+          <div className="space-y-6">
+            <p className="font-light text-[1.35rem] md:text-[1.7rem] leading-[1.25] text-white">
+              <Trans i18nKey="home.p1" />{' '}
               <Trans i18nKey="home.p2">
-                Sóc <span className="text-white font-medium">enginyer informàtic</span> de professió, especialitzat en NetDevOps, monitoratge i automatització.
+                Sóc <em className="text-[#FFCC00]">enginyer informàtic</em> de professió, especialitzat en NetDevOps, monitoratge i automatització.
               </Trans>
             </p>
-            <p className="text-base md:text-lg leading-relaxed text-[#aaa] font-light max-w-xl">
+            <p className="text-[1.05rem] md:text-lg leading-relaxed text-[#c8c8c8]">
               <Trans i18nKey="home.p3" />
             </p>
           </div>
 
-          <div className="space-y-8">
-            <nav className="flex flex-col gap-3 font-mono text-sm">
-              <Link to="/cv" className="group grid grid-cols-[2.5rem_1fr_auto] w-full items-center border-b border-[#222] pb-2 transition-all hover:border-white text-left cursor-pointer">
-                <span className={`text-[#888] group-hover:text-white transition-colors ${location.pathname === '/cv' ? 'text-white' : ''}`}>01</span>
-                <span className={`text-white ${location.pathname === '/cv' ? 'font-bold' : ''}`}><Trans i18nKey="home.links.cv" /></span>
-                <span className="text-[#888] group-hover:text-white transition-colors text-right"><Trans i18nKey="home.links.cv_desc" /></span>
-              </Link>
-              <Link to="/photos" className="group grid grid-cols-[2.5rem_1fr_auto] w-full items-center border-b border-[#222] pb-2 transition-all hover:border-white text-left cursor-pointer">
-                <span className={`text-[#888] group-hover:text-white transition-colors ${location.pathname === '/photos' ? 'text-white' : ''}`}>02</span>
-                <span className={`text-white ${location.pathname === '/photos' ? 'font-bold' : ''}`}><Trans i18nKey="home.links.photos" /></span>
-                <span className="text-[#888] group-hover:text-white transition-colors text-right"><Trans i18nKey="home.links.photos_desc" /></span>
-              </Link>
-              <a href="https://radiovoltrega.com/endramaliats" target="_blank" rel="noopener noreferrer" className="group grid grid-cols-[2.5rem_1fr_auto] items-center border-b border-[#222] pb-2 transition-all hover:border-white">
-                <span className={`text-[#888] group-hover:text-white transition-colors`}>03</span>
-                <span className="text-white"><Trans i18nKey="home.links.podcast" /></span>
-                <span className="text-[#888] group-hover:text-white transition-colors text-right"><Trans i18nKey="home.links.podcast_desc" /></span>
-              </a>
-            </nav>
-          </div>
+          <nav className="flex flex-col gap-3 md:gap-1">
+            {NAV_LINKS.map(link => {
+              const inner = (
+                <>
+                  <span className="font-light text-4xl md:text-5xl tracking-[-0.01em] transition-colors group-hover:text-[#FFCC00] group-hover:italic group-active:text-[#FFCC00]">
+                    {t(link.label)}
+                  </span>
+                  <span className="italic text-sm text-[#aaa] transition-colors group-hover:text-[#ddd]">
+                    {t(link.desc)} {link.external ? '↗' : '→'}
+                  </span>
+                </>
+              );
+              const cls = 'group flex flex-col md:flex-row md:items-baseline gap-x-4 gap-y-0.5 w-fit py-1 md:py-0';
+              return link.external ? (
+                <a key={link.label} href={link.to} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
+              ) : (
+                <Link key={link.label} to={link.to} className={cls}>{inner}</Link>
+              );
+            })}
+          </nav>
         </motion.div>
 
-        <motion.div
-          variants={{
-            hidden: { opacity: 0 },
-            show: {
-              opacity: 1,
-              transition: {
-                staggerChildren: 0.1,
-                delayChildren: 0.2
-              }
-            }
-          }}
-          initial="hidden"
-          animate="show"
-          className="lg:col-span-7 h-auto lg:h-[auto] min-h-[400px] grid grid-cols-2 grid-rows-3 gap-3"
+        <motion.section
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="lg:col-span-7"
         >
-          <motion.div
-            variants={{
-              hidden: { opacity: 0, scale: 0.95, y: 20 },
-              show: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } }
-            }}
-            className="row-span-2 bg-[#1a1a1a] rounded-sm overflow-hidden relative group cursor-pointer"
-          >
-            <Link to={`/photos/tradicions?photo=${encodeURIComponent(FEATURED_PHOTOS[0].filename)}`} className="absolute inset-0 block">
-              <div className="absolute inset-0 bg-[#1a1a1a] overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full animate-[shimmer_1.5s_infinite]" />
+          <div className="grid grid-cols-2 gap-3 items-start md:hidden">
+            {PHOTO_COLUMNS_SM.map((col, c) => (
+              <div key={c} className={`flex flex-col gap-3 ${COLUMN_OFFSET_SM[c]}`}>
+                {col.map(photo)}
               </div>
-              <img
-                src={thumbs[0]}
-                alt={`${t('home.tags.traditions')} - ${t('common.photography_by')}`}
-                className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <div className="absolute bottom-0 left-0 w-full p-3 md:p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <h2 className="text-sm md:text-lg font-black tracking-tighter text-white/80 uppercase">
-                  {t('home.tags.traditions')}
-                </h2>
+            ))}
+          </div>
+          <div className="hidden md:grid grid-cols-3 gap-4 items-start">
+            {PHOTO_COLUMNS_MD.map((col, c) => (
+              <div key={c} className={`flex flex-col gap-4 ${COLUMN_OFFSET_MD[c]}`}>
+                {col.map(photo)}
               </div>
-            </Link>
-          </motion.div>
-
-          {[
-            { thumb: thumbs[1], tag: t('home.tags.nature'), category: FEATURED_PHOTOS[1].category, subcategory: FEATURED_PHOTOS[1].subcategory, filename: FEATURED_PHOTOS[1].filename },
-            { thumb: thumbs[2], tag: t('home.tags.catalonia'), category: FEATURED_PHOTOS[2].category, subcategory: FEATURED_PHOTOS[2].subcategory, filename: FEATURED_PHOTOS[2].filename },
-            { thumb: thumbs[3], tag: t('home.tags.travel'), category: FEATURED_PHOTOS[3].category, subcategory: FEATURED_PHOTOS[3].subcategory, filename: FEATURED_PHOTOS[3].filename },
-            { thumb: thumbs[4], tag: t('home.tags.street'), category: FEATURED_PHOTOS[4].category, subcategory: FEATURED_PHOTOS[4].subcategory, filename: FEATURED_PHOTOS[4].filename }
-          ].map((item, i) => (
-            <motion.div
-              key={i}
-              variants={{
-                hidden: { opacity: 0, scale: 0.95, y: 20 },
-                show: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } }
-              }}
-              className="bg-[#1a1a1a] rounded-sm overflow-hidden relative group cursor-pointer"
-            >
-              <Link to={`/photos/${toUrlSlug(item.category)}${item.subcategory ? `/${toUrlSlug(item.subcategory)}` : ''}?photo=${encodeURIComponent(item.filename)}`} className="absolute inset-0 block">
-                <div className="absolute inset-0 bg-[#1a1a1a] overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full animate-[shimmer_1.5s_infinite]" />
-                </div>
-                <img
-                  src={item.thumb}
-                  alt={`${item.tag} - ${t('common.photography_by')}`}
-                  className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <div className="absolute bottom-0 left-0 w-full p-3 md:p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <h2 className="text-sm md:text-lg font-black tracking-tighter text-white/80 uppercase">
-                    {item.tag}
-                  </h2>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </motion.div>
+            ))}
+          </div>
+        </motion.section>
       </main>
 
       <Footer />

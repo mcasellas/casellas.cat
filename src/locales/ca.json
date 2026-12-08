@@ -5,17 +5,17 @@
   },
   "home": {
     "title": "MARC CASELLAS",
-    "subtitle": "ENGINYER INFORMÀTIC (UPC) / FOTOGRAFIA / RÀDIO",
+    "subtitle": "enginyer informàtic (UPC) / fotografia / ràdio",
     "p1": "Hola, sóc en Marc. Nascut a la comarca d'Osona, Catalunya.",
     "p2": "Sóc <1>enginyer informàtic</1> de professió, especialitzat en NetDevOps, monitoratge i automatització.",
     "p3": "Fora de l'àmbit tècnic, sóc un apassionat de capturar i explicar històries. Ho faig a través de la fotografia —sobretot de paisatge, viatge i carrer— i també des de la ràdio. Aquest espai recull una part d'aquesta vessant més personal i creativa.",
     "links": {
-      "cv": "CURRÍCULUM",
-      "cv_desc": "NETDEVOPS →",
-      "photos": "FOTOGRAFIA",
-      "photos_desc": "PORTFOLIO →",
-      "podcast": "ENDRAMALIATS",
-      "podcast_desc": "PODCAST →"
+      "cv": "Currículum",
+      "cv_desc": "netdevops, xarxes i automatització",
+      "photos": "Fotografia",
+      "photos_desc": "viatge, muntanya i carrer",
+      "podcast": "Endramaliats",
+      "podcast_desc": "cada setmana a Ràdio Voltregà"
     },
     "follow": "Segueix-me a ...",
     "tags": {
@@ -45,7 +45,7 @@
       "portfolio": "Portfoli Principal",
       "portfolio_desc": "Explora les meves fotografies, projectes i treballs",
       "cv": "Currículum Vitae",
-      "cv_desc": "NetDevOps & Experiència Professional",
+      "cv_desc": "NetDevOps i experiència professional",
       "instagram": "Instagram",
       "instagram_desc": "Viatge, muntanya i street photography",
       "linkedin": "LinkedIn",
@@ -67,7 +67,7 @@
       "p2": "Sóc d'Osona, Barcelona (Catalunya)."
     },
     "experience": {
-      "title": "Experiència Professional",
+      "title": "Experiència professional",
       "present": "Actualitat",
       "adamo": {
         "role": "NetDevOps · Network Automation Engineer",
@@ -103,7 +103,7 @@
       }
     },
     "skills": {
-      "title": "Habilitats Tècniques",
+      "title": "Habilitats tècniques",
       "development": "Desenvolupament",
       "infrastructure": "Infraestructura",
       "cloud": "Cloud & Sistemes",
@@ -116,10 +116,10 @@
       "university": "Universitat Politècnica de Catalunya (UPC)",
       "date": "Set. 2016 — Gen. 2021",
       "major": "Menció en Tecnologies de la Informació (TI)",
-      "thesis": "<1>Tesi:</1> <3>Implementació de QoS en un ISP</3> – Implementació de polítiques de qualitat de servei per al tràfic residencial."
+      "thesis": "<1>TFG:</1> <3>Implementació de QoS en un ISP</3> – Implementació de polítiques de qualitat de servei per al tràfic residencial."
     },
     "volunteering": {
-      "title": "Projectes & Voluntariat",
+      "title": "Projectes i voluntariat",
       "radio": {
         "role": "Sysadmin / Locutor de ràdio",
         "company": "Ràdio Voltregà",

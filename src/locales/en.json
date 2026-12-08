@@ -5,17 +5,17 @@
   },
   "home": {
     "title": "MARC CASELLAS",
-    "subtitle": "COMPUTER ENGINEER (UPC) / PHOTOGRAPHY / RADIO",
+    "subtitle": "computer engineer (upc) / photography / radio",
     "p1": "Hi, I'm Marc. Born in Osona, Catalonia.",
     "p2": "I'm a <1>computer engineer</1> by profession, specialized in NetDevOps, monitoring and automation.",
     "p3": "Outside the tech world, I am passionate about capturing and telling stories. I do this through photography—especially mountain, landscape, and street—and also on the radio. This space showcases a part of this more personal and creative side.",
     "links": {
-      "cv": "RESUME",
-      "cv_desc": "NETDEVOPS →",
-      "photos": "PHOTOGRAPHY",
-      "photos_desc": "PORTFOLIO →",
-      "podcast": "ENDRAMALIATS",
-      "podcast_desc": "PODCAST →"
+      "cv": "Résumé",
+      "cv_desc": "netdevops, networks and automation",
+      "photos": "Photography",
+      "photos_desc": "travel, mountains and street",
+      "podcast": "Endramaliats",
+      "podcast_desc": "every week on Ràdio Voltregà (in Catalan)"
     },
     "follow": "Follow me on ...",
     "tags": {
