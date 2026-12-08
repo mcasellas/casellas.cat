@@ -4,7 +4,7 @@ import { Breadcrumbs, BreadcrumbItem } from './Breadcrumbs';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 // Capçalera de les pàgines interiors: molles de pa i idioma a dalt, el nom
-// (més petit que a la home, sense glitch) i el nom de la pàgina en groc.
+// (més petit que a la home, sense glitch) i el nom de la pàgina en groc, que és l'h1.
 export const PageHeader = ({ breadcrumbs, subtitle }: { breadcrumbs: BreadcrumbItem[]; subtitle: string }) => {
   const { t } = useTranslation();
   return (
@@ -13,10 +13,10 @@ export const PageHeader = ({ breadcrumbs, subtitle }: { breadcrumbs: BreadcrumbI
         <Breadcrumbs items={breadcrumbs} />
         <LanguageSwitcher />
       </div>
-      <h1 className="font-sans text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter leading-[0.8] mb-4 ml-[-0.05em]">
+      <p className="font-sans text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter leading-[0.8] mb-4 ml-[-0.05em]">
         <Link to="/">{t('home.title')}</Link>
-      </h1>
-      <p className="text-base md:text-xl text-[#FFCC00] lowercase">{subtitle}</p>
+      </p>
+      <h1 className="text-base md:text-xl text-[#FFCC00] lowercase">{subtitle}</h1>
     </header>
   );
 };

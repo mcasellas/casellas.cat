@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import ExifReader from 'exifreader';
+import photoKeywords from 'virtual:photo-keywords';
 import { Camera, CircleDot, Clock, Info, Calendar, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Maximize, Minimize } from 'lucide-react';
 import { Footer } from '../components/Footer';
 import { PageHeader } from '../components/PageHeader';
@@ -240,8 +241,12 @@ export const PhotosCategoryPage = () => {
     return <Navigate to="/photos" replace />;
   }
 
-  const photoLabel = (index: number) =>
-    t('photos.photo_alt', { index: index + 1, total: images.length, album: subcategoryLabel || categoryLabel });
+  // Text alternatiu: posició a l'àlbum i, si en té, les paraules clau de la foto.
+  const photoLabel = (index: number) => {
+    const label = t('photos.photo_alt', { index: index + 1, total: images.length, album: subcategoryLabel || categoryLabel });
+    const keywords = photoKeywords[[category, subcategory, images[index].filename].filter(Boolean).join('/')];
+    return keywords ? `${label}: ${keywords}` : label;
+  };
 
   return (
     <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">

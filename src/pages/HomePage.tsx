@@ -75,16 +75,13 @@ const GlitchWord = ({ word }: { word: string }) => {
 
   return (
     <span className="relative inline-block select-none whitespace-nowrap">
-      {/* Invisible static text to preserve layout space and prevent shifts */}
-      <span className="invisible pointer-events-none" aria-hidden="true">
-        {word}
-      </span>
+      {/* Invisible static text to preserve layout space and prevent shifts.
+          Les lletres es pinten amb CSS perquè el nom no surti repetit al text de l'h1. */}
+      <span className="invisible pointer-events-none before:content-[attr(data-text)]" data-text={word} />
       {/* Absolute container that does the glitching */}
       <span className="absolute top-0 left-0 w-full h-full overflow-visible whitespace-nowrap">
         {chars.map((item, idx) => (
-          <span key={idx} style={item.style}>
-            {item.char}
-          </span>
+          <span key={idx} style={item.style} className="before:content-[attr(data-text)]" data-text={item.char} />
         ))}
       </span>
     </span>
