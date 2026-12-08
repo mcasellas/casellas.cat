@@ -28,7 +28,7 @@ export const LegalPage = () => {
   useDocumentTitle(t('seo.legal'), t('seo.descriptions.legal'));
 
   return (
-    <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">
+    <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:px-16 md:py-12 lg:px-20 relative z-10 selection:bg-[#FFCC00] selection:text-black">
       <PageHeader
         breadcrumbs={[
           { label: t('breadcrumb.home'), path: '/' },
