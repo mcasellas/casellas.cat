@@ -40,7 +40,7 @@ export const HolaPage = () => {
             const content = (
               <>
                 <span className="font-light text-3xl md:text-4xl text-white transition-colors group-hover:text-[#FFCC00] group-hover:italic group-active:text-[#FFCC00]">
-                  {link.title} <span className="text-xl text-[#777] group-hover:text-[#FFCC00]">{link.isInternal ? '→' : '↗'}</span>
+                  {link.title} <span className="text-xl text-[#777] group-hover:text-[#FFCC00]">{link.isInternal ? '→' : '↗︎'}</span>
                 </span>
                 <span className="italic text-sm text-[#aaa] mt-1">{link.desc}</span>
               </>

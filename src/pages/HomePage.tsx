@@ -146,7 +146,7 @@ export const HomePage = () => {
     <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:px-16 md:py-12 lg:px-20 relative z-10 selection:bg-[#FFCC00] selection:text-black">
       <LanguageSwitcher className="justify-end mb-4 md:mb-6" />
 
-      <header className="mb-8 md:mb-20">
+      <header className="mb-8 md:mb-20 lg:mb-14">
         {/* A partir de md la mida segueix l'amplada perquè el nom càpiga en una línia (el text fa ~8.04em) */}
         <h1 className="font-sans text-6xl md:text-[length:min(8rem,calc((100vw-11rem)/8.1))] font-black tracking-tighter leading-[0.8] mb-5 md:mb-8 ml-[-0.05em]">
           <GlitchTitle text={t('home.title')} />
@@ -159,33 +159,35 @@ export const HomePage = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8 }}
-          className="contents lg:col-span-5 lg:flex flex-col lg:gap-20"
+          className="max-md:contents flex flex-col gap-8 md:gap-10 lg:gap-8 lg:col-span-5"
         >
-          {/* A lg: presentació, p3 i enllaços. Per sota: presentació, fotos, enllaços i p3 */}
-          <p className="order-1 lg:order-none font-light text-[1.2rem] md:text-[1.7rem] leading-[1.25] md:leading-[1.4] text-white">
-            <Trans i18nKey="home.p1" />{' '}
-            <Trans i18nKey="home.p2">
-              Sóc <em className="text-[#FFCC00]">enginyer informàtic</em> de professió, especialitzat en NetDevOps, monitoratge i automatització.
-            </Trans>
-          </p>
+          {/* Mòbil: presentació, enllaços, fotos i p3. A partir de md: presentació, p3 i enllaços */}
+          <div className="max-md:contents flex flex-col gap-5 md:gap-6">
+            <p className="max-md:order-1 font-light text-[1.2rem] md:text-[1.7rem] lg:text-[1.45rem] leading-[1.25] md:leading-[1.4] text-white">
+              <Trans i18nKey="home.p1" />{' '}
+              <Trans i18nKey="home.p2">
+                Sóc <em className="text-[#FFCC00]">enginyer informàtic</em> de professió, especialitzat en NetDevOps, monitoratge i automatització.
+              </Trans>
+            </p>
 
-          <p className="order-4 lg:order-none lg:-mt-12 text-base md:text-lg leading-relaxed md:leading-[1.75] text-[#c8c8c8]">
-            <Trans i18nKey="home.p3" />
-          </p>
+            <p className="max-md:order-4 text-base md:text-lg leading-relaxed md:leading-[1.75] text-[#c8c8c8]">
+              <Trans i18nKey="home.p3" />
+            </p>
+          </div>
 
-          <nav className="order-3 lg:order-none flex flex-col gap-3 md:gap-4">
+          <nav className="max-md:order-2 flex flex-col gap-2 md:gap-4 lg:gap-2">
             {NAV_LINKS.map(link => {
               const inner = (
                 <>
-                  <span className="font-light text-4xl md:text-5xl tracking-[-0.01em] transition-colors group-hover:text-[#FFCC00] group-hover:italic group-active:text-[#FFCC00]">
+                  <span className="font-light text-3xl md:text-5xl lg:text-3xl tracking-[-0.01em] transition-colors group-hover:text-[#FFCC00] group-hover:italic group-active:text-[#FFCC00]">
                     {t(link.label)}
                   </span>
                   <span className="italic text-sm text-[#aaa] transition-colors group-hover:text-[#ddd]">
-                    {t(link.desc)} {link.external ? '↗' : '→'}
+                    {t(link.desc)} {link.external ? '↗︎' : '→'}
                   </span>
                 </>
               );
-              const cls = 'group flex flex-col md:flex-row md:items-baseline lg:flex-col lg:items-start gap-x-4 gap-y-0.5 w-fit py-1 md:py-0';
+              const cls = 'group flex flex-col md:flex-row md:flex-wrap md:items-baseline gap-x-4 gap-y-0.5 w-fit py-1 md:py-0';
               return link.external ? (
                 <a key={link.label} href={link.to} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
               ) : (
@@ -199,7 +201,7 @@ export const HomePage = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="order-2 lg:order-none lg:col-span-7"
+          className="max-md:order-3 lg:col-span-7"
         >
           <div className="grid grid-cols-2 gap-3 items-start md:hidden">
             {PHOTO_COLUMNS_SM.map((col, c) => (
