@@ -1,5 +1,7 @@
 {
   "seo": {
+    "legal": "Avís legal i privacitat",
+    "links": "Enllaços",
     "title": "Marc Casellas | NetDevOps i Fotografia",
     "description": "Portfoli de Marc Casellas. Enginyer informàtic especialitzat en NetDevOps i automatització. Aficionat a la fotografia de viatge, muntanya i carrer."
   },
@@ -29,6 +31,7 @@
     }
   },
   "common": {
+    "breadcrumbs": "Molles de pa",
     "location_country": "CATALUNYA",
     "photography_by": "Fotografia de Marc Casellas",
     "loading": "CARREGANT"
@@ -150,6 +153,11 @@
     }
   },
   "photos": {
+    "viewer": "Visor de fotos",
+    "close": "Tanca",
+    "previous": "Foto anterior",
+    "next": "Foto següent",
+    "photo_alt": "Foto {{index}} de {{total}}, {{album}}",
     "title": "PORTFOLIO FOTOGRÀFIC",
     "category_label": "Portfolio {{category}}",
     "not_found": "No s'han trobat imatges en aquesta categoria.",

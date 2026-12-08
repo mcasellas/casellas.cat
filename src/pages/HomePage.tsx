@@ -2,11 +2,12 @@ import { useState, useEffect, Fragment } from 'react';
 import { toUrlSlug } from '../utils/humanizeSlug';
 import { useTranslation, Trans } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { Footer } from '../components/Footer';
 import { useFeaturedPhotoThumbs } from '../hooks/usePortfolioImages';
 import { FEATURED_PHOTOS } from '../config/featuredPhotos';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const glyphs = 'X/_[]*\\#%&+$@01█▒░';
 const fontFamilies = [
@@ -20,7 +21,10 @@ const fontWeights = ['100', '300', '500', '700', '900'];
 const GlitchWord = ({ word }: { word: string }) => {
   const [chars, setChars] = useState(word.split('').map(c => ({ char: c, style: {} })));
 
+  const reduceMotion = useReducedMotion();
+
   useEffect(() => {
+    if (reduceMotion) return;
     let interval: NodeJS.Timeout;
     let timer: NodeJS.Timeout;
 
@@ -65,8 +69,9 @@ const GlitchWord = ({ word }: { word: string }) => {
     return () => {
       clearTimeout(timer);
       clearInterval(interval);
+      setChars(word.split('').map(c => ({ char: c, style: {} })));
     };
-  }, [word]);
+  }, [word, reduceMotion]);
 
   return (
     <span className="relative inline-block select-none whitespace-nowrap">
@@ -90,14 +95,18 @@ export const GlitchTitle = ({ text }: { text: string }) => {
   const words = text.split(' ');
 
   return (
-    <span className="inline-block select-none">
-      {words.map((word, idx) => (
-        <Fragment key={idx}>
-          {idx > 0 && ' '}
-          <GlitchWord word={word} />
-        </Fragment>
-      ))}
-    </span>
+    <>
+      {/* El lector de pantalla llegeix el text fix, no els símbols de l'animació. */}
+      <span className="sr-only">{text}</span>
+      <span className="inline-block select-none" aria-hidden="true">
+        {words.map((word, idx) => (
+          <Fragment key={idx}>
+            {idx > 0 && ' '}
+            <GlitchWord word={word} />
+          </Fragment>
+        ))}
+      </span>
+    </>
   );
 };
 
@@ -124,6 +133,7 @@ const NAV_LINKS = [
 export const HomePage = () => {
   const { t } = useTranslation();
   const thumbs = useFeaturedPhotoThumbs(FEATURED_PHOTOS);
+  useDocumentTitle();
 
   const photo = (i: number) => {
     const p = FEATURED_PHOTOS[i];

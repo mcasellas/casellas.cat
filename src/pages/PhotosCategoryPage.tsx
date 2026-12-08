@@ -10,6 +10,7 @@ import { PageHeader } from '../components/PageHeader';
 import { AlbumCard } from '../components/AlbumCard';
 import { useImageZoom } from '../hooks/useImageZoom';
 import { useFullscreen } from '../hooks/useFullscreen';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import {
   usePortfolioCategoryImages,
   usePortfolioSubcategoryPreviews,
@@ -17,11 +18,21 @@ import {
   getSubcategorySlugs,
 } from '../hooks/usePortfolioImages';
 
+const PAN_STEP = 80;
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+const arrowClass = 'flex absolute p-1 md:p-2 rounded-full bg-black/40 text-white/80 hover:text-white transition-colors cursor-pointer z-50 pointer-events-auto';
+
 const ImageWithPlaceholder = ({ src, alt }: { src: string, alt: string }) => {
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (
-    <div className="relative w-full h-full bg-[#161616]">
+    <span className="block relative w-full h-full bg-[#161616]">
       <img
         src={src}
         alt={alt}
@@ -30,7 +41,7 @@ const ImageWithPlaceholder = ({ src, alt }: { src: string, alt: string }) => {
         onLoad={() => setIsLoaded(true)}
         onDragStart={(e) => e.preventDefault()}
       />
-    </div>
+    </span>
   );
 };
 
@@ -50,6 +61,24 @@ export const PhotosCategoryPage = () => {
   const [direction, setDirection] = useState(0);
   const [exifData, setExifData] = useState<any>(null);
   const { isFullscreen, isPortraitTouch, toggleFullscreen, exitFullscreen } = useFullscreen();
+
+  // Focus del visor: en obrir va al botó de tancar; en tancar torna a la
+  // miniatura de l'última foto vista. La resta de la pàgina queda inert.
+  const isOpen = selectedIndex !== null;
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const thumbButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  const lastViewed = useRef<number | null>(null);
+  useEffect(() => {
+    if (selectedIndex !== null) lastViewed.current = selectedIndex;
+  }, [selectedIndex]);
+  useEffect(() => {
+    if (isOpen) closeButton.current?.focus();
+    else if (lastViewed.current !== null) {
+      thumbButtons.current[lastViewed.current]?.focus();
+      lastViewed.current = null;
+    }
+  }, [isOpen]);
+
   useEffect(() => {
     const photoParam = searchParams.get('photo');
     if (!photoParam || images.length === 0) return;
@@ -96,6 +125,12 @@ export const PhotosCategoryPage = () => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedIndex === null) return;
+      // Amb zoom, les fletxes desplacen la foto; sense zoom, passen de foto.
+      const arrow = ARROWS[e.key];
+      if (arrow) {
+        e.preventDefault();
+        if (panBy(arrow[0] * PAN_STEP, arrow[1] * PAN_STEP)) return;
+      }
       if (e.key === 'ArrowRight') {
         nextImage();
       } else if (e.key === 'ArrowLeft') {
@@ -143,7 +178,7 @@ export const PhotosCategoryPage = () => {
   };
   const rotated = isFullscreen && isPortraitTouch && selectedIndex !== null && !!landscape[images[selectedIndex]?.full];
 
-  const { zoom, viewportRef, imageRef, imageStyle, gestureHandlers, toggleZoom, resetZoom } = useImageZoom({
+  const { zoom, viewportRef, imageRef, imageStyle, gestureHandlers, toggleZoom, panBy, resetZoom } = useImageZoom({
     rotated,
     onSwipe: (step) => (step > 0 ? nextImage() : prevImage()),
     // En pantalla completa un toc als marges no ha de tancar la foto.
@@ -191,17 +226,23 @@ export const PhotosCategoryPage = () => {
     );
   };
 
-  if (!categoryExists || !subcategoryExists) {
-    return <Navigate to="/photos" replace />;
-  }
-
   const categoryLabel = category ? t(`photos.categories.${category}`, { defaultValue: humanizeSlug(category) }) : '';
   const subcategoryLabel = subcategory
     ? t(`photos.subcategories.${category}.${subcategory}`, { defaultValue: humanizeSlug(subcategory) })
     : '';
 
+  useDocumentTitle(`${subcategoryLabel || categoryLabel} · ${t('home.links.photos')}`);
+
+  if (!categoryExists || !subcategoryExists) {
+    return <Navigate to="/photos" replace />;
+  }
+
+  const photoLabel = (index: number) =>
+    t('photos.photo_alt', { index: index + 1, total: images.length, album: subcategoryLabel || categoryLabel });
+
   return (
     <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">
+      <div className="flex-grow flex flex-col" inert={isOpen}>
       <PageHeader
         breadcrumbs={[
           { label: t('breadcrumb.home'), path: '/' },
@@ -242,15 +283,17 @@ export const PhotosCategoryPage = () => {
         ) : images.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
             {images.map((img, index) => (
-              <div
+              <button
+                type="button"
                 key={index}
+                ref={(element) => { thumbButtons.current[index] = element; }}
                 onClick={() => openImage(index)}
                 onContextMenu={(e) => e.preventDefault()}
-                className="aspect-square relative group cursor-pointer select-none overflow-hidden"
+                className="block aspect-square relative group cursor-pointer select-none overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFCC00]"
               >
-                <ImageWithPlaceholder src={img.thumb} alt={`${categoryLabel} ${index + 1}`} />
-                <div className="absolute inset-0 z-10" onContextMenu={(e) => e.preventDefault()}></div>
-              </div>
+                <ImageWithPlaceholder src={img.thumb} alt={photoLabel(index)} />
+                <span className="absolute inset-0 z-10" onContextMenu={(e) => e.preventDefault()}></span>
+              </button>
             ))}
           </div>
         ) : subcategoryPreviews.length === 0 ? (
@@ -259,17 +302,25 @@ export const PhotosCategoryPage = () => {
       </motion.main>
 
       <Footer showUsageNotice />
+      </div>
 
       <AnimatePresence>
         {selectedIndex !== null && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('photos.viewer')}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className={`fixed inset-0 z-50 flex items-center justify-center touch-none ${isFullscreen ? 'bg-black' : 'bg-black/95 p-4 md:p-8'}`}
             onClick={closeImage}
           >
+            <p className="sr-only" aria-live="polite">{photoLabel(selectedIndex)}</p>
             <button
+              ref={closeButton}
+              aria-label={t('photos.close')}
+              title={t('photos.close')}
               className="absolute top-4 right-4 md:top-6 md:right-6 text-white/60 hover:text-white transition-colors p-2 z-50 cursor-pointer"
               onClick={closeImage}
             >
@@ -306,12 +357,15 @@ export const PhotosCategoryPage = () => {
             >
               {/* Preload adjacent images */}
               <div className="hidden">
-                <img src={images[(selectedIndex + 1) % images.length].full} alt="preload-next" onLoad={recordOrientation} />
-                <img src={images[(selectedIndex - 1 + images.length) % images.length].full} alt="preload-prev" onLoad={recordOrientation} />
+                <img src={images[(selectedIndex + 1) % images.length].full} alt="" onLoad={recordOrientation} />
+                <img src={images[(selectedIndex - 1 + images.length) % images.length].full} alt="" onLoad={recordOrientation} />
               </div>
 
+              {/* Amb el visor girat, les fletxes van a dalt i a baix, seguint la foto. */}
               <button
-                className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 p-2 text-white/40 hover:text-white transition-colors cursor-pointer z-50 pointer-events-auto"
+                aria-label={t('photos.previous')}
+                title={t('photos.previous')}
+                className={`${arrowClass} ${rotated ? 'top-4 left-1/2 -translate-x-1/2 rotate-90' : 'left-1 md:left-4 top-1/2 -translate-y-1/2'}`}
                 onClick={prevImage}
               >
                 <ChevronLeft size={40} strokeWidth={1} />
@@ -365,7 +419,7 @@ export const PhotosCategoryPage = () => {
                     <img
                       ref={imageRef}
                       src={images[selectedIndex].full}
-                      alt="Expanded photography"
+                      alt={photoLabel(selectedIndex)}
                       onLoad={recordOrientation}
                       draggable={false}
                       onDragStart={(e) => e.preventDefault()}
@@ -377,7 +431,9 @@ export const PhotosCategoryPage = () => {
               </div>
 
               <button
-                className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 p-2 text-white/40 hover:text-white transition-colors cursor-pointer z-50 pointer-events-auto"
+                aria-label={t('photos.next')}
+                title={t('photos.next')}
+                className={`${arrowClass} ${rotated ? 'bottom-4 left-1/2 -translate-x-1/2 rotate-90' : 'right-1 md:right-4 top-1/2 -translate-y-1/2'}`}
                 onClick={nextImage}
               >
                 <ChevronRight size={40} strokeWidth={1} />

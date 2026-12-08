@@ -1,5 +1,7 @@
 {
   "seo": {
+    "legal": "Legal notice and privacy",
+    "links": "Links",
     "title": "Marc Casellas | NetDevOps & Photography",
     "description": "Marc Casellas Portfolio. Computer engineer specialized in NetDevOps and automation. Passionate about landscape, travel and street photography."
   },
@@ -29,6 +31,7 @@
     }
   },
   "common": {
+    "breadcrumbs": "Breadcrumbs",
     "location_country": "CATALONIA",
     "photography_by": "Photography by Marc Casellas",
     "loading": "LOADING"
@@ -150,6 +153,11 @@
     }
   },
   "photos": {
+    "viewer": "Photo viewer",
+    "close": "Close",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "photo_alt": "Photo {{index}} of {{total}}, {{album}}",
     "title": "PHOTOGRAPHY PORTFOLIO",
     "category_label": "{{category}} Portfolio",
     "not_found": "No images found in this category.",

@@ -5,12 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Footer } from '../components/Footer';
 import { PageHeader } from '../components/PageHeader';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { AlbumCard, AlbumCardSkeleton } from '../components/AlbumCard';
 import { usePortfolioCategoryPreviews } from '../hooks/usePortfolioImages';
 
 export const PhotosPage = () => {
   const { t } = useTranslation();
   const { previews, isLoading } = usePortfolioCategoryPreviews();
+  useDocumentTitle(t('home.links.photos'));
 
   return (
     <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">

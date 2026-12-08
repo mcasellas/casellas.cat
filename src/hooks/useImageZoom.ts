@@ -86,6 +86,14 @@ export function useImageZoom({ rotated, onSwipe, onBackdropClick }: {
 
   const toggleZoom = () => apply(viewRef.current.zoom > 1 ? INITIAL_VIEW : { zoom: TAP_ZOOM, x: 0, y: 0 });
 
+  /** Desplaça la vista (teclat). Retorna false si no hi ha zoom. */
+  const panBy = (dx: number, dy: number) => {
+    const { zoom, x, y } = viewRef.current;
+    if (zoom <= 1) return false;
+    apply({ zoom, x: x - dx, y: y - dy });
+    return true;
+  };
+
   // Listener natiu: el onWheel de React és passiu i no permet preventDefault.
   const viewportRef = useCallback((element: HTMLDivElement | null) => {
     if (!element) return;
@@ -211,6 +219,7 @@ export function useImageZoom({ rotated, onSwipe, onBackdropClick }: {
     imageStyle,
     gestureHandlers: { onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd, onClick },
     toggleZoom,
+    panBy,
     resetZoom,
   };
 }

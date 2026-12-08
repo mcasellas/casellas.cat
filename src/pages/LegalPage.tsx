@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Footer } from '../components/Footer';
 import { PageHeader } from '../components/PageHeader';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const SECTIONS = ['owner', 'data', 'cookies', 'rights', 'photos', 'credits'];
 
@@ -24,6 +25,7 @@ const withEmailLink = (text: string) =>
 // Avís legal, privacitat i crèdits. Els textos són a locales/*.json (legal.*).
 export const LegalPage = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t('seo.legal'));
 
   return (
     <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">

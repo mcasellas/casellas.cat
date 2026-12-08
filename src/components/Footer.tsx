@@ -22,7 +22,7 @@ export const Footer = ({ showUsageNotice }: { showUsageNotice?: boolean } = {}) 
         ))}
       </div>
       {showUsageNotice && <span className="italic">{t('photos.usage_notice')}</span>}
-      <div className="flex items-baseline gap-6 text-xs text-[#666]">
+      <div className="flex items-baseline gap-6 text-xs text-[#999]">
         <span>{new Date().getFullYear()}</span>
         <Link to="/legal" className="hover:text-[#FFCC00] active:text-[#FFCC00] transition-colors">
           {t('legal.link')}

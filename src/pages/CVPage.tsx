@@ -4,6 +4,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Footer } from '../components/Footer';
 import { PageHeader } from '../components/PageHeader';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const linkClass = 'text-[#FFCC00] underline decoration-[#FFCC00]/40 underline-offset-4 hover:decoration-[#FFCC00]';
 const strongClass = 'text-white font-normal';
@@ -21,7 +22,7 @@ const Entry = ({ role, href, place, date, children }: { role: ReactNode; href: s
   <div>
     <h3 className="font-light text-xl md:text-2xl text-white">{role}</h3>
     <p className="italic text-[#aaa] mt-1 mb-4">
-      <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-[#FFCC00] transition-colors">{place}</a>
+      <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 underline-offset-4 hover:text-[#FFCC00] transition-colors">{place}</a>
       {' · '}{date}
     </p>
     {children}
@@ -80,6 +81,7 @@ const ExperienceItems = ({ id }: { id: string }) => {
 
 export const CVPage = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t('home.links.cv'));
   return (
     <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">
       <PageHeader

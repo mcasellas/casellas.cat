@@ -6,7 +6,7 @@ export const AlbumCard = ({ thumb, label, count, aspect }: { thumb?: string; lab
       {thumb && (
         <img
           src={thumb}
-          alt={label}
+          alt=""
           loading="lazy"
           className="absolute inset-0 w-full h-full object-cover opacity-80 transition-all duration-700 ease-in-out group-hover:opacity-100 group-hover:scale-105"
         />

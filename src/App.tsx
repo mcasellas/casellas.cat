@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { AnimatePresence } from 'motion/react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { HomePage, GlitchTitle } from './pages/HomePage';
@@ -35,7 +35,7 @@ function App() {
   const location = useLocation();
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <ScrollToTop />
       <SiteBackground />
       <AnimatePresence mode="wait">
@@ -53,7 +53,7 @@ function App() {
           </Routes>
         </Suspense>
       </AnimatePresence>
-    </>
+    </MotionConfig>
   );
 }
 
