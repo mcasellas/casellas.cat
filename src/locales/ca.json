@@ -154,6 +154,10 @@
     "category_label": "Portfolio {{category}}",
     "not_found": "No s'han trobat imatges en aquesta categoria.",
     "usage_notice": "Ús personal i no comercial. No reproduir sense autorització.",
+    "zoom_in": "Amplia la foto",
+    "zoom_out": "Redueix la foto",
+    "fullscreen": "Pantalla completa",
+    "exit_fullscreen": "Surt de la pantalla completa",
     "categories": {
       "viatges": "Viatges i carrer",
       "astrofotografia": "Astrofotografia",

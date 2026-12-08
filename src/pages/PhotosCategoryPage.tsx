@@ -4,10 +4,12 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import ExifReader from 'exifreader';
-import { Camera, CircleDot, Clock, Info, Calendar, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Camera, CircleDot, Clock, Info, Calendar, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Maximize, Minimize } from 'lucide-react';
 import { Footer } from '../components/Footer';
 import { PageHeader } from '../components/PageHeader';
 import { AlbumCard } from '../components/AlbumCard';
+import { useImageZoom } from '../hooks/useImageZoom';
+import { useFullscreen } from '../hooks/useFullscreen';
 import {
   usePortfolioCategoryImages,
   usePortfolioSubcategoryPreviews,
@@ -47,74 +49,7 @@ export const PhotosCategoryPage = () => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [direction, setDirection] = useState(0);
   const [exifData, setExifData] = useState<any>(null);
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [isPanning, setIsPanning] = useState(false);
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-  const panStartRef = useRef<{ pointerX: number; pointerY: number; panX: number; panY: number } | null>(null);
-
-  const clampPan = (x: number, y: number, currentZoom: number) => {
-    const container = viewportRef.current;
-    const img = imgRef.current;
-    if (!container || !img) return { x: 0, y: 0 };
-    const containerRect = container.getBoundingClientRect();
-    const maxX = Math.max(0, (img.offsetWidth * currentZoom - containerRect.width) / 2);
-    const maxY = Math.max(0, (img.offsetHeight * currentZoom - containerRect.height) / 2);
-    return {
-      x: Math.min(maxX, Math.max(-maxX, x)),
-      y: Math.min(maxY, Math.max(-maxY, y)),
-    };
-  };
-
-  const openedAtRef = useRef(0);
-
-  useEffect(() => {
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
-    openedAtRef.current = Date.now();
-  }, [selectedIndex]);
-
-  useEffect(() => {
-    if (zoom === 1) {
-      setPan({ x: 0, y: 0 });
-    } else {
-      setPan((p) => clampPan(p.x, p.y, zoom));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [zoom]);
-
-  const handleWheelZoom = (e: React.WheelEvent) => {
-    e.preventDefault();
-    setZoom((prev) => {
-      const next = prev * (1 - e.deltaY * 0.0015);
-      return Math.min(4, Math.max(1, next));
-    });
-  };
-
-  const handlePanPointerDown = (e: React.PointerEvent) => {
-    if (zoom <= 1) return;
-    e.stopPropagation();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    panStartRef.current = { pointerX: e.clientX, pointerY: e.clientY, panX: pan.x, panY: pan.y };
-    setIsPanning(true);
-  };
-
-  const handlePanPointerMove = (e: React.PointerEvent) => {
-    if (!panStartRef.current || zoom <= 1) return;
-    e.stopPropagation();
-    const dx = e.clientX - panStartRef.current.pointerX;
-    const dy = e.clientY - panStartRef.current.pointerY;
-    setPan(clampPan(panStartRef.current.panX + dx, panStartRef.current.panY + dy, zoom));
-  };
-
-  const handlePanPointerUp = (e: React.PointerEvent) => {
-    if (!panStartRef.current) return;
-    e.stopPropagation();
-    panStartRef.current = null;
-    setIsPanning(false);
-  };
-
+  const { isFullscreen, isPortraitTouch, toggleFullscreen, exitFullscreen } = useFullscreen();
   useEffect(() => {
     const photoParam = searchParams.get('photo');
     if (!photoParam || images.length === 0) return;
@@ -125,6 +60,8 @@ export const PhotosCategoryPage = () => {
   // La URL segueix la foto oberta (?photo=<fitxer>), per poder-la enllaçar.
   // Amb replace, per no omplir l'historial en passar fotos.
   const showImage = (index: number | null) => {
+    resetZoom();
+    if (index === null) exitFullscreen();
     setSelectedIndex(index);
     setSearchParams((params) => {
       if (index === null) params.delete('photo');
@@ -164,12 +101,13 @@ export const PhotosCategoryPage = () => {
       } else if (e.key === 'ArrowLeft') {
         prevImage();
       } else if (e.key === 'Escape') {
-        closeImage();
+        if (isFullscreen) exitFullscreen();
+        else closeImage();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIndex, images.length]);
+  }, [selectedIndex, images.length, isFullscreen]);
 
   const openImage = (index: number) => {
     showImage(index);
@@ -195,6 +133,29 @@ export const PhotosCategoryPage = () => {
       showImage((selectedIndex - 1 + images.length) % images.length);
     }
   };
+
+  // Fotos apaïsades ja carregades (la visible i les precarregades).
+  const [landscape, setLandscape] = useState<Record<string, boolean>>({});
+  const recordOrientation = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth, naturalHeight } = e.currentTarget;
+    const src = e.currentTarget.getAttribute('src')!;
+    setLandscape((known) => ({ ...known, [src]: naturalWidth > naturalHeight }));
+  };
+  const rotated = isFullscreen && isPortraitTouch && selectedIndex !== null && !!landscape[images[selectedIndex]?.full];
+
+  const { zoom, viewportRef, imageRef, imageStyle, gestureHandlers, toggleZoom, resetZoom } = useImageZoom({
+    rotated,
+    onSwipe: (step) => (step > 0 ? nextImage() : prevImage()),
+    // En pantalla completa un toc als marges no ha de tancar la foto.
+    onBackdropClick: () => {
+      if (!isFullscreen) closeImage();
+    },
+  });
+
+  // El visor canvia de mida: el desplaçament anterior ja no és vàlid.
+  useEffect(() => {
+    resetZoom();
+  }, [isFullscreen, rotated, resetZoom]);
 
   const renderExifValues = () => {
     if (!exifData || Object.keys(exifData).length === 0) return null;
@@ -305,7 +266,7 @@ export const PhotosCategoryPage = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 md:p-8 touch-none"
+            className={`fixed inset-0 z-50 flex items-center justify-center touch-none ${isFullscreen ? 'bg-black' : 'bg-black/95 p-4 md:p-8'}`}
             onClick={closeImage}
           >
             <button
@@ -313,6 +274,28 @@ export const PhotosCategoryPage = () => {
               onClick={closeImage}
             >
               <X size={26} strokeWidth={1.25} />
+            </button>
+            <button
+              className="absolute top-4 right-16 md:top-6 md:right-20 text-white/60 hover:text-white transition-colors p-2 z-50 cursor-pointer"
+              aria-label={t(zoom > 1 ? 'photos.zoom_out' : 'photos.zoom_in')}
+              title={t(zoom > 1 ? 'photos.zoom_out' : 'photos.zoom_in')}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleZoom();
+              }}
+            >
+              {zoom > 1 ? <ZoomOut size={26} strokeWidth={1.25} /> : <ZoomIn size={26} strokeWidth={1.25} />}
+            </button>
+            <button
+              className="absolute top-4 right-28 md:top-6 md:right-34 text-white/60 hover:text-white transition-colors p-2 z-50 cursor-pointer"
+              aria-label={t(isFullscreen ? 'photos.exit_fullscreen' : 'photos.fullscreen')}
+              title={t(isFullscreen ? 'photos.exit_fullscreen' : 'photos.fullscreen')}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleFullscreen();
+              }}
+            >
+              {isFullscreen ? <Minimize size={26} strokeWidth={1.25} /> : <Maximize size={26} strokeWidth={1.25} />}
             </button>
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -323,8 +306,8 @@ export const PhotosCategoryPage = () => {
             >
               {/* Preload adjacent images */}
               <div className="hidden">
-                <img src={images[(selectedIndex + 1) % images.length].full} alt="preload-next" />
-                <img src={images[(selectedIndex - 1 + images.length) % images.length].full} alt="preload-prev" />
+                <img src={images[(selectedIndex + 1) % images.length].full} alt="preload-next" onLoad={recordOrientation} />
+                <img src={images[(selectedIndex - 1 + images.length) % images.length].full} alt="preload-prev" onLoad={recordOrientation} />
               </div>
 
               <button
@@ -336,14 +319,15 @@ export const PhotosCategoryPage = () => {
 
               <div
                 ref={viewportRef}
-                className="relative w-full h-[60vh] md:h-[80vh] flex items-center justify-center select-none pointer-events-auto overflow-hidden px-4 md:px-0"
+                className={`flex items-center justify-center select-none pointer-events-auto overflow-hidden touch-none ${
+                  rotated
+                    ? 'absolute left-1/2 top-1/2 w-[100dvh] h-[100dvw] shrink-0 -translate-x-1/2 -translate-y-1/2 rotate-90'
+                    : isFullscreen
+                      ? 'relative w-full h-full'
+                      : 'relative w-full h-[60vh] md:h-[80vh] px-4 md:px-0'
+                }`}
                 onContextMenu={(e) => e.preventDefault()}
-                onWheel={handleWheelZoom}
-                onDoubleClick={(e) => {
-                  e.stopPropagation();
-                  if (Date.now() - openedAtRef.current < 400) return;
-                  setZoom((z) => (z > 1 ? 1 : 2));
-                }}
+                {...gestureHandlers}
               >
                 <AnimatePresence initial={false} custom={direction}>
                   <motion.div
@@ -371,17 +355,6 @@ export const PhotosCategoryPage = () => {
                     initial="enter"
                     animate="center"
                     exit="exit"
-                    drag={zoom > 1 ? false : "x"}
-                    dragConstraints={{ left: 0, right: 0 }}
-                    dragElastic={0.5}
-                    onDragEnd={(_, info) => {
-                      const threshold = 50;
-                      if (info.offset.x > threshold) {
-                        prevImage();
-                      } else if (info.offset.x < -threshold) {
-                        nextImage();
-                      }
-                    }}
                     transition={{
                       x: { type: "spring", stiffness: 300, damping: 30 },
                       opacity: { duration: 0.2 },
@@ -390,23 +363,14 @@ export const PhotosCategoryPage = () => {
                     className="absolute inset-0 flex items-center justify-center"
                   >
                     <img
-                      ref={imgRef}
+                      ref={imageRef}
                       src={images[selectedIndex].full}
                       alt="Expanded photography"
-                      onClick={(e) => e.stopPropagation()}
-                      onPointerDown={handlePanPointerDown}
-                      onPointerMove={handlePanPointerMove}
-                      onPointerUp={handlePanPointerUp}
-                      onPointerCancel={handlePanPointerUp}
+                      onLoad={recordOrientation}
                       draggable={false}
                       onDragStart={(e) => e.preventDefault()}
                       className="max-w-full max-h-full object-contain select-none"
-                      style={{
-                        transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
-                        transition: isPanning ? 'none' : 'transform 0.25s ease-out',
-                        cursor: zoom > 1 ? (isPanning ? 'grabbing' : 'grab') : 'default',
-                        touchAction: zoom > 1 ? 'none' : 'auto'
-                      }}
+                      style={imageStyle}
                     />
                   </motion.div>
                 </AnimatePresence>
@@ -419,9 +383,11 @@ export const PhotosCategoryPage = () => {
                 <ChevronRight size={40} strokeWidth={1} />
               </button>
 
-              <div className="mt-6 w-full flex justify-center px-4 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
-                {renderExifValues()}
-              </div>
+              {!isFullscreen && (
+                <div className="mt-6 w-full flex justify-center px-4 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+                  {renderExifValues()}
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}

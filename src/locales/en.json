@@ -154,6 +154,10 @@
     "category_label": "{{category}} Portfolio",
     "not_found": "No images found in this category.",
     "usage_notice": "Personal, non-commercial use only. Do not reproduce without permission.",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "fullscreen": "Full screen",
+    "exit_fullscreen": "Exit full screen",
     "categories": {
       "viatges": "Travel & Street Photography",
       "astrofotografia": "Astrophotography",
