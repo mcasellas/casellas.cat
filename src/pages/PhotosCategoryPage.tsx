@@ -101,29 +101,6 @@ export const PhotosCategoryPage = () => {
   };
 
   useEffect(() => {
-    if (selectedIndex === null) {
-      setExifData(null);
-      return;
-    }
-    const fullSrc = images[selectedIndex].full;
-    fetch(fullSrc)
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-        return res.arrayBuffer();
-      })
-      .then(buffer => {
-        return ExifReader.load(buffer);
-      })
-      .then(tags => {
-        setExifData(tags || {});
-      })
-      .catch(e => {
-        console.error("Failed to parse EXIF:", e);
-        setExifData({});
-      });
-  }, [selectedIndex, images]);
-
-  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedIndex === null) return;
       // Amb zoom, les fletxes desplacen la foto; sense zoom, passen de foto.
@@ -181,6 +158,28 @@ export const PhotosCategoryPage = () => {
   // Mentre la foto gran no ha carregat, el visor mostra la miniatura ampliada.
   const fullReady = !!selected && selected.full in landscape;
   const rotated = isFullscreen && isPortraitTouch && !!selected && !!(landscape[selected.full] ?? landscape[selected.thumb]);
+
+  // L'EXIF es llegeix quan la foto ja és a la memòria cau, per no competir amb la càrrega.
+  useEffect(() => {
+    setExifData(null);
+    if (selectedIndex === null || !fullReady) return;
+    const controller = new AbortController();
+    fetch(images[selectedIndex].full, { signal: controller.signal })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        return res.arrayBuffer();
+      })
+      .then(buffer => ExifReader.load(buffer))
+      .then(tags => {
+        if (!controller.signal.aborted) setExifData(tags || {});
+      })
+      .catch(e => {
+        if (controller.signal.aborted) return;
+        console.error("Failed to parse EXIF:", e);
+        setExifData({});
+      });
+    return () => controller.abort();
+  }, [selectedIndex, images, fullReady]);
 
   const { zoom, viewportRef, imageRef, imageStyle, gestureHandlers, toggleZoom, panBy, resetZoom } = useImageZoom({
     rotated,
@@ -366,11 +365,12 @@ export const PhotosCategoryPage = () => {
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="relative flex flex-col items-center justify-center pointer-events-none w-full h-full"
             >
-              {/* Càrrega de la foto actual i les del costat */}
+              {/* Primer la foto actual; les del costat, quan ja ha carregat.
+                  Els elements es reaprofiten: en canviar el src es cancel·la la càrrega anterior. */}
               <div className="hidden">
-                <img key={images[selectedIndex].full} src={images[selectedIndex].full} alt="" onLoad={recordOrientation} />
-                <img src={images[(selectedIndex + 1) % images.length].full} alt="" onLoad={recordOrientation} />
-                <img src={images[(selectedIndex - 1 + images.length) % images.length].full} alt="" onLoad={recordOrientation} />
+                <img src={images[selectedIndex].full} alt="" onLoad={recordOrientation} />
+                <img src={fullReady ? images[(selectedIndex + 1) % images.length].full : undefined} alt="" onLoad={recordOrientation} />
+                <img src={fullReady ? images[(selectedIndex - 1 + images.length) % images.length].full : undefined} alt="" onLoad={recordOrientation} />
               </div>
 
               {/* Amb el visor girat, les fletxes van a dalt i a baix, seguint la foto. */}
