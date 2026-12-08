@@ -142,7 +142,7 @@ export const HomePage = () => {
           <img
             src={thumbs[i]}
             alt={`${tag} - ${t('common.photography_by')}`}
-            className="absolute inset-0 w-full h-full object-cover transition-[filter] duration-500 group-hover:brightness-110"
+            className="absolute inset-0 w-full h-full object-cover opacity-80 transition-all duration-700 ease-in-out group-hover:opacity-100 group-hover:scale-105"
           />
         </div>
       </Link>
