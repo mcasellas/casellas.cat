@@ -170,14 +170,17 @@ export const PhotosCategoryPage = () => {
     }
   };
 
-  // Fotos apaïsades ja carregades (la visible i les precarregades).
+  // Imatges ja carregades (miniatures i fulls) i si són apaïsades.
   const [landscape, setLandscape] = useState<Record<string, boolean>>({});
   const recordOrientation = (e: React.SyntheticEvent<HTMLImageElement>) => {
     const { naturalWidth, naturalHeight } = e.currentTarget;
     const src = e.currentTarget.getAttribute('src')!;
     setLandscape((known) => ({ ...known, [src]: naturalWidth > naturalHeight }));
   };
-  const rotated = isFullscreen && isPortraitTouch && selectedIndex !== null && !!landscape[images[selectedIndex]?.full];
+  const selected = selectedIndex !== null ? images[selectedIndex] : undefined;
+  // Mentre la foto gran no ha carregat, el visor mostra la miniatura ampliada.
+  const fullReady = !!selected && selected.full in landscape;
+  const rotated = isFullscreen && isPortraitTouch && !!selected && !!(landscape[selected.full] ?? landscape[selected.thumb]);
 
   const { zoom, viewportRef, imageRef, imageStyle, gestureHandlers, toggleZoom, panBy, resetZoom } = useImageZoom({
     rotated,
@@ -363,8 +366,9 @@ export const PhotosCategoryPage = () => {
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="relative flex flex-col items-center justify-center pointer-events-none w-full h-full"
             >
-              {/* Preload adjacent images */}
+              {/* Càrrega de la foto actual i les del costat */}
               <div className="hidden">
+                <img key={images[selectedIndex].full} src={images[selectedIndex].full} alt="" onLoad={recordOrientation} />
                 <img src={images[(selectedIndex + 1) % images.length].full} alt="" onLoad={recordOrientation} />
                 <img src={images[(selectedIndex - 1 + images.length) % images.length].full} alt="" onLoad={recordOrientation} />
               </div>
@@ -426,12 +430,12 @@ export const PhotosCategoryPage = () => {
                   >
                     <img
                       ref={imageRef}
-                      src={images[selectedIndex].full}
+                      src={fullReady ? images[selectedIndex].full : images[selectedIndex].thumb}
                       alt={photoLabel(selectedIndex)}
                       onLoad={recordOrientation}
                       draggable={false}
                       onDragStart={(e) => e.preventDefault()}
-                      className="max-w-full max-h-full object-contain select-none"
+                      className={`${fullReady ? 'max-w-full max-h-full' : 'w-full h-full'} object-contain select-none`}
                       style={imageStyle}
                     />
                   </motion.div>
