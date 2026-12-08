@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { setLanguage } from '../i18n';
 
 export const LanguageSwitcher = ({ className = '' }: { className?: string }) => {
   const { i18n } = useTranslation();
@@ -8,9 +9,9 @@ export const LanguageSwitcher = ({ className = '' }: { className?: string }) => 
 
   return (
     <div className={`flex items-center text-sm -mr-2 ${className}`}>
-      <button onClick={() => i18n.changeLanguage('ca')} className={btn(isCa)}>ca</button>
+      <button onClick={() => setLanguage('ca')} className={btn(isCa)}>ca</button>
       <span className="text-[#666]">/</span>
-      <button onClick={() => i18n.changeLanguage('en')} className={btn(!isCa)}>en</button>
+      <button onClick={() => setLanguage('en')} className={btn(!isCa)}>en</button>
     </div>
   );
 };
