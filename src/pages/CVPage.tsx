@@ -81,7 +81,7 @@ const ExperienceItems = ({ id }: { id: string }) => {
 
 export const CVPage = () => {
   const { t } = useTranslation();
-  useDocumentTitle(t('home.links.cv'));
+  useDocumentTitle(t('home.links.cv'), t('seo.descriptions.cv'));
   return (
     <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">
       <PageHeader

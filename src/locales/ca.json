@@ -2,6 +2,13 @@
   "seo": {
     "legal": "Avís legal i privacitat",
     "links": "Enllaços",
+    "descriptions": {
+      "cv": "Currículum de Marc Casellas, enginyer informàtic especialitzat en NetDevOps, automatització, monitoratge i xarxes.",
+      "photos": "Fotografies de Marc Casellas: viatge, muntanya, carrer, natura i tradicions.",
+      "album": "{{album}}: fotografies de Marc Casellas.",
+      "links": "Els enllaços de Marc Casellas: portfoli, currículum i xarxes socials.",
+      "legal": "Avís legal i política de privacitat de casellas.cat."
+    },
     "title": "Marc Casellas | NetDevOps i Fotografia",
     "description": "Portfoli de Marc Casellas. Enginyer informàtic especialitzat en NetDevOps i automatització. Aficionat a la fotografia de viatge, muntanya i carrer."
   },

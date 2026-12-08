@@ -24,7 +24,7 @@ const LINKS = [
 // Pàgina d'enllaços (link-in-bio): un botó amb logo per a cada enllaç.
 export const HolaPage = () => {
   const { t } = useTranslation();
-  useDocumentTitle(t('seo.links'));
+  useDocumentTitle(t('seo.links'), t('seo.descriptions.links'));
 
   return (
     <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">

@@ -25,7 +25,7 @@ const withEmailLink = (text: string) =>
 // Avís legal, privacitat i crèdits. Els textos són a locales/*.json (legal.*).
 export const LegalPage = () => {
   const { t } = useTranslation();
-  useDocumentTitle(t('seo.legal'));
+  useDocumentTitle(t('seo.legal'), t('seo.descriptions.legal'));
 
   return (
     <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:p-12 relative z-10 selection:bg-[#FFCC00] selection:text-black">

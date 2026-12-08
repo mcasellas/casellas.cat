@@ -231,7 +231,10 @@ export const PhotosCategoryPage = () => {
     ? t(`photos.subcategories.${category}.${subcategory}`, { defaultValue: humanizeSlug(subcategory) })
     : '';
 
-  useDocumentTitle(`${subcategoryLabel || categoryLabel} · ${t('home.links.photos')}`);
+  useDocumentTitle(
+    `${subcategoryLabel || categoryLabel} · ${t('home.links.photos')}`,
+    t('seo.descriptions.album', { album: subcategoryLabel || categoryLabel }),
+  );
 
   if (!categoryExists || !subcategoryExists) {
     return <Navigate to="/photos" replace />;

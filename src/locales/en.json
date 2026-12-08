@@ -2,6 +2,13 @@
   "seo": {
     "legal": "Legal notice and privacy",
     "links": "Links",
+    "descriptions": {
+      "cv": "Résumé of Marc Casellas, computer engineer specialized in NetDevOps, automation, monitoring and networking.",
+      "photos": "Photography by Marc Casellas: travel, mountains, street, nature and traditions.",
+      "album": "{{album}}: photographs by Marc Casellas.",
+      "links": "Marc Casellas links: portfolio, résumé and social media.",
+      "legal": "Legal notice and privacy policy of casellas.cat."
+    },
     "title": "Marc Casellas | NetDevOps & Photography",
     "description": "Marc Casellas Portfolio. Computer engineer specialized in NetDevOps and automation. Passionate about landscape, travel and street photography."
   },
