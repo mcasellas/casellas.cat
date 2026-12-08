@@ -62,9 +62,9 @@
     "title": "CURRÍCULUM",
     "status": "ACTUALMENT",
     "about": {
-      "title": "Sobre mi",
-      "p1": "Enginyer Informàtic (UPC) especialitzat en <1>monitoratge d'infraestructures, automatització</1> i el desplegament de serveis crítics (<3>NetDevOps</3>). Amb una sòlida base en <5>Python</5> i <7>entorns Cloud (GCP/Docker)</7>. Apassionat per l'observabilitat, l'eficiència operativa i la seguretat de xarxa.",
-      "p2": "Sóc d'Osona, Barcelona (Catalunya)."
+      "title": "Perfil",
+      "p1": "Enginyer informàtic (UPC) especialitzat en <em>NetDevOps</em>, amb més de 7 anys d'experiència entre xarxes i software. <em>Automatitzo</em> processos amb Python, dissenyo sistemes de <em>monitoratge</em> i desplego serveis en contenidors, on-premise i al cloud.",
+      "p2": "Osona, Barcelona (Catalunya)."
     },
     "experience": {
       "title": "Experiència professional",
@@ -72,79 +72,79 @@
       "adamo": {
         "role": "NetDevOps · Network Automation Engineer",
         "company": "Adamo Telecom",
-        "date": "Des. 2022 — Present",
+        "date": "Des. 2022 — Actualitat",
         "items": [
-          "<1>Automatització & Cloud:</1> Orquestració de processos amb <strong>Python</strong> i desplegament de microserveis en contenidors (<strong>Docker</strong>) en entorns on-premise i cloud (<strong>GCP / BigQuery</strong>).",
-          "<1>Monitoratge & HA:</1> Disseny d'arquitectures de monitoratge <strong>Zabbix</strong> amb alertat reactiu i predictiu. Gestió de sistemes crítics (<strong>RADIUS, DHCP, DNS, IPAM</strong>) en alta disponibilitat (HA).",
-          "<1>DevOps & CI/CD:</1> Bones pràctiques de software (Git, documentació) en col·laboració amb els equips de dev i operacions.",
-          "<1>Ciberseguretat:</1> Desplegament i definició de polítiques per a firewalls de perímetre (<strong>NGFW</strong>).",
-          "<1>Homologació:</1> Proves i validació d'equips CPE abans del desplegament en producció."
+          "<1>Automatització i cloud:</1> automatització de processos amb <strong>Python</strong> i desplegament de microserveis amb <strong>Docker</strong>, tant on-premise com al cloud (<strong>GCP / BigQuery</strong>).",
+          "<1>Monitoratge:</1> disseny de l'arquitectura de monitoratge amb <strong>Zabbix</strong>, amb alertes reactives i predictives.",
+          "<1>Serveis crítics:</1> gestió de <strong>RADIUS, DHCP, DNS i IPAM</strong> en alta disponibilitat.",
+          "<1>Seguretat:</1> desplegament de firewalls de perímetre (<strong>NGFW</strong>) i definició de les seves polítiques.",
+          "<1>Homologació:</1> proves i validació d'equips CPE abans del pas a producció.",
+          "<1>Pràctiques DevOps:</1> control de versions amb Git i documentació, en col·laboració amb els equips de desenvolupament i operacions."
         ]
       },
       "vera": {
         "role": "Network Engineer",
         "company": "Vera",
-        "date": "Ago. 2022 — Des. 2022",
+        "date": "Ag. 2022 — Des. 2022",
         "items": [
-          "Disseny de la nova arquitectura de xarxa i definició d'estàndards tècnics.",
-          "Millora de l'observabilitat mitjançant l'homogeneïtzació de dades a <strong>Zabbix</strong>.",
-          "Disseny de topologia i rutes, resolució d'incidències GPON i homologació XGSPON."
+          "Disseny de la nova arquitectura de xarxa (topologia i encaminament) i definició d'estàndards tècnics.",
+          "Millora de l'observabilitat mitjançant l'homogeneïtzació de les dades a <strong>Zabbix</strong>.",
+          "Resolució d'incidències GPON i homologació d'equips XGS-PON."
         ]
       },
       "adamo_noc": {
         "role": "NOC / Network Delivery Engineer",
         "company": "Adamo Telecom",
-        "date": "Juny 2019 — Ago. 2022",
+        "date": "Juny 2019 — Ag. 2022",
         "items": [
-          "<1>Delivery:</1> Integració de nous nodes, migracions DWDM, integracions de xarxes M&A i desplegaments de PoP.",
-          "<1>NOC:</1> Resolució d'incidències crítiques de xarxa CORE (Tier 3) i suport a clients d'empresa (FiberOffice, EVPN, IP-Transit).",
-          "Monitoratge proactiu amb <strong>Zabbix</strong> i <strong>Nagios</strong>."
+          "<1>Desplegament:</1> integració de nous nodes i PoP, migracions DWDM i integració de xarxes d'empreses adquirides (M&A).",
+          "<1>Operació (NOC):</1> resolució d'incidències crítiques a la xarxa troncal (Tier 3) i suport als serveis d'empresa (FiberOffice, EVPN, IP Transit).",
+          "<1>Monitoratge:</1> supervisió proactiva de la xarxa amb <strong>Zabbix</strong> i <strong>Nagios</strong>."
         ]
       }
     },
     "skills": {
-      "title": "Habilitats tècniques",
-      "development": "Desenvolupament",
-      "infrastructure": "Infraestructura",
-      "cloud": "Cloud & Sistemes",
-      "networking": "Xarxes",
+      "title": "Competències tècniques",
+      "development": "Automatització i codi",
+      "systems": "Sistemes i cloud",
+      "monitoring": "Monitoratge",
+      "networking": "Xarxes i seguretat",
       "vendors": "Fabricants"
     },
     "education": {
-      "title": "Educació",
+      "title": "Formació",
       "degree": "Grau en Enginyeria Informàtica",
       "university": "Universitat Politècnica de Catalunya (UPC)",
       "date": "Set. 2016 — Gen. 2021",
-      "major": "Menció en Tecnologies de la Informació (TI)",
-      "thesis": "<1>TFG:</1> <3>Implementació de QoS en un ISP</3> – Implementació de polítiques de qualitat de servei per al tràfic residencial."
+      "major": "Menció en Tecnologies de la Informació",
+      "thesis": "<1>TFG:</1> <3>Implementació de QoS en un ISP</3>. Polítiques de qualitat de servei per al trànsit residencial."
     },
     "volunteering": {
       "title": "Projectes i voluntariat",
       "radio": {
-        "role": "Sysadmin / Locutor de ràdio",
+        "role": "Administrador de sistemes i locutor",
         "company": "Ràdio Voltregà",
         "date": "2010 — Actualitat",
-        "item1": "Administració de servidors (streaming, emissió) i manteniment de xarxa.",
-        "item2": "Automatització: Desenvolupament d'un sistema de contribució distribuït per a usuaris remots.",
+        "item1": "Administració dels servidors d'emissió i streaming, i manteniment de la xarxa.",
+        "item2": "Desenvolupament d'un sistema distribuït de contribució per a col·laboradors remots.",
         "item3": "Co-presentador del programa <1>Endramaliats</1>."
       },
       "photography": {
         "role": "Fotògraf",
-        "company": "Associació fotogràfica del Voltreganès (AFV)",
+        "company": "Associació Fotogràfica del Voltreganès (AFV)",
         "date": "2022 — Actualitat",
-        "item1": "Portfolio disponible a <1>casellas.cat</1>."
+        "item1": "Portfoli a <1>casellas.cat</1>."
       }
     },
     "languages": {
-      "title": "Idiomes",
+      "title": "Idiomes i altres",
       "catalan": "Català",
       "spanish": "Castellà",
       "english": "Anglès",
-      "native": "Natiu",
+      "native": "Nadiu",
       "advanced": "Avançat (B2)"
     },
     "others": {
-      "title": "Altres",
       "driving": "Carnet de conduir",
       "license_b": "B"
     }

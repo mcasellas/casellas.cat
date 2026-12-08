@@ -99,12 +99,20 @@ export const CVPage = () => {
         <Section title={<Trans i18nKey="cv.about.title" />}>
           <div className="space-y-4">
             <p className="font-light text-[1.3rem] md:text-[1.55rem] leading-[1.35] text-white">
-              <Trans i18nKey="cv.about.p1">
-                Computer Engineer (UPC) specialized in <em className="text-[#FFCC00]">infrastructure monitoring, automation</em>, and the deployment of critical services (<em className="text-[#FFCC00]">NetDevOps</em>). Strong background in <em className="text-[#FFCC00]">Python</em> and <em className="text-[#FFCC00]">Cloud environments (GCP/Docker)</em>. Passionate about observability, operational efficiency, and network security.
-              </Trans>
+              <Trans i18nKey="cv.about.p1" components={{ em: <em className="text-[#FFCC00]" /> }} />
             </p>
             <p className="text-[#c8c8c8]"><Trans i18nKey="cv.about.p2" /></p>
           </div>
+        </Section>
+
+        <Section title={<Trans i18nKey="cv.skills.title" />}>
+          <dl>
+            <Row label={<Trans i18nKey="cv.skills.development" />}>Python (FastAPI, Flask, Jinja), SQL, JavaScript, PHP, C++, Git</Row>
+            <Row label={<Trans i18nKey="cv.skills.systems" />}>Linux (Debian, Ubuntu, Rocky Linux), Docker, Google Cloud, BigQuery, Proxmox, VMware</Row>
+            <Row label={<Trans i18nKey="cv.skills.monitoring" />}>Zabbix, Nagios</Row>
+            <Row label={<Trans i18nKey="cv.skills.networking" />}>BGP, OSPF, EVPN, DWDM, GPON, XGS-PON, RADIUS, DHCP, DNS, IPAM, SIP, NGFW</Row>
+            <Row label={<Trans i18nKey="cv.skills.vendors" />}>Cisco, Huawei, Nokia, Palo Alto, MikroTik, ZTE, FiberHome</Row>
+          </dl>
         </Section>
 
         <Section title={<Trans i18nKey="cv.experience.title" />}>
@@ -125,16 +133,6 @@ export const CVPage = () => {
               </Entry>
             </TimelineItem>
           </Timeline>
-        </Section>
-
-        <Section title={<Trans i18nKey="cv.skills.title" />}>
-          <dl>
-            <Row label={<Trans i18nKey="cv.skills.development" />}>Python, SQL, JavaScript, C++, PHP, FastAPI, Flask, Jinja, HTML</Row>
-            <Row label={<Trans i18nKey="cv.skills.infrastructure" />}>Docker, Git, Linux (Debian, Ubuntu, Rocky Linux)</Row>
-            <Row label={<Trans i18nKey="cv.skills.cloud" />}>Google Cloud (GCP), BigQuery, Proxmox, VMware</Row>
-            <Row label={<Trans i18nKey="cv.skills.networking" />}>OSPF, BGP, DHCP, DNS, SIP, GPON, DWDM</Row>
-            <Row label={<Trans i18nKey="cv.skills.vendors" />}>Huawei, Cisco, PaloAlto, Nokia, ZTE, FiberHome, MikroTik</Row>
-          </dl>
         </Section>
 
         <Section title={<Trans i18nKey="cv.education.title" />}>
@@ -182,11 +180,6 @@ export const CVPage = () => {
             <Row label={<Trans i18nKey="cv.languages.catalan" />}><Trans i18nKey="cv.languages.native" /></Row>
             <Row label={<Trans i18nKey="cv.languages.spanish" />}><Trans i18nKey="cv.languages.native" /></Row>
             <Row label={<Trans i18nKey="cv.languages.english" />}><Trans i18nKey="cv.languages.advanced" /></Row>
-          </dl>
-        </Section>
-
-        <Section title={<Trans i18nKey="cv.others.title" />}>
-          <dl>
             <Row label={<Trans i18nKey="cv.others.driving" />}><Trans i18nKey="cv.others.license_b" /></Row>
           </dl>
         </Section>
