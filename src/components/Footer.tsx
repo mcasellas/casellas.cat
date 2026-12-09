@@ -8,11 +8,11 @@ const SOCIALS = [
   { name: 'x', href: 'https://twitter.com/casellas98' },
 ];
 
-export const Footer = ({ showUsageNotice }: { showUsageNotice?: boolean } = {}) => {
+export const Footer = ({ showUsageNotice, tight }: { showUsageNotice?: boolean; tight?: boolean } = {}) => {
   const { t } = useTranslation();
 
   return (
-    <footer className="mt-20 md:mt-28 border-t border-[#262626] pt-9 flex flex-col items-start gap-5 text-sm text-[#999]">
+    <footer className={`${tight ? 'mt-10 md:mt-14' : 'mt-20 md:mt-28'} border-t border-[#262626] pt-9 flex flex-col items-start gap-5 text-sm text-[#999]`}>
       <span className="font-sans font-black text-2xl tracking-tighter text-[#f0f0f0]">casellas.cat</span>
       <div className="flex flex-wrap gap-x-5 gap-y-2">
         {SOCIALS.map(s => (

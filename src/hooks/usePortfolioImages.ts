@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import recentPhotos from 'virtual:recent-photos';
 import type { FeaturedPhoto } from '../config/featuredPhotos';
 
 export interface PortfolioImage {
@@ -131,6 +132,36 @@ export function useFeaturedPhotoThumbs(featured: FeaturedPhoto[]) {
   }, [featured]);
 
   return thumbs;
+}
+
+export interface RecentPhoto {
+  category: string;
+  subcategory?: string;
+  filename: string;
+  date: string;
+  thumb?: string;
+}
+
+/** /photos: les fotos més recents (per data de captura) de totes les categories. */
+export function useRecentPhotos(limit = 6) {
+  const [photos, setPhotos] = useState<RecentPhoto[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all(
+      recentPhotos.slice(0, limit).map(async (photo) => ({
+        ...photo,
+        thumb: await (resolveThumb(photo.category, photo.filename, photo.subcategory) ?? Promise.resolve(undefined)),
+      }))
+    ).then((result) => {
+      if (!cancelled) setPhotos(result.filter((photo) => photo.thumb));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [limit]);
+
+  return photos;
 }
 
 let cachedPreviews: PortfolioCategoryPreview[] | null = null;

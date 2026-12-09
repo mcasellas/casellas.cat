@@ -14,7 +14,7 @@
   },
   "home": {
     "title": "MARC CASELLAS",
-    "subtitle": "enginyer informàtic (UPC) / fotografia / ràdio",
+    "subtitle": "<0>enginyer informàtic (UPC)</0> / <1>fotografia</1> / <2>ràdio</2>",
     "p1": "Hola, sóc en Marc. Nascut a la comarca d'Osona, Catalunya.",
     "p2": "Sóc <1>enginyer informàtic</1> de professió, especialitzat en NetDevOps, monitoratge i automatització.",
     "p3": "Fora de l'àmbit tècnic, sóc un apassionat de capturar i explicar històries. Ho faig a través de la fotografia —sobretot de paisatge, viatge i carrer— i també des de la ràdio. Aquest espai recull una part d'aquesta vessant més personal i creativa.",
@@ -45,7 +45,7 @@
   },
   "breadcrumb": {
     "home": "INICI",
-    "cv": "CV",
+    "cv": "Currículum",
     "photos": "FOTOGRAFIA"
   },
   "hola": {
@@ -173,6 +173,10 @@
     "next": "Foto següent",
     "photo_alt": "Foto {{index}} de {{total}}, {{album}}",
     "title": "PORTFOLIO FOTOGRÀFIC",
+    "recent": "Novetats",
+    "neighbour_albums": "Àlbums veïns",
+    "previous_album": "anterior",
+    "next_album": "següent",
     "category_label": "Portfolio {{category}}",
     "not_found": "No s'han trobat imatges en aquesta categoria.",
     "usage_notice": "Ús personal i no comercial. No reproduir sense autorització.",

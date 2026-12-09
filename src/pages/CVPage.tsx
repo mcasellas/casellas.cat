@@ -48,7 +48,7 @@ const TimelineItem = ({ current = false, children }: { current?: boolean; childr
 );
 
 const List = ({ children }: { children: ReactNode }) => (
-  <ul className="space-y-2 text-[#c8c8c8] leading-relaxed">{children}</ul>
+  <ul className="space-y-2 text-[#c8c8c8] leading-relaxed [&_strong]:text-white">{children}</ul>
 );
 
 const Item = ({ children }: { children: ReactNode }) => (
@@ -149,7 +149,7 @@ export const CVPage = () => {
           <Timeline>
             <TimelineItem>
               <Entry role={<Trans i18nKey="cv.education.degree" />} href="https://www.upc.edu" place={<Trans i18nKey="cv.education.university" />} date={<Trans i18nKey="cv.education.date" />}>
-                <div className="space-y-2 text-[#c8c8c8] leading-relaxed">
+                <div className="space-y-2 text-[#c8c8c8] leading-relaxed [&_strong]:text-white">
                   <p className="italic"><Trans i18nKey="cv.education.major" /></p>
                   <p>
                     <Trans

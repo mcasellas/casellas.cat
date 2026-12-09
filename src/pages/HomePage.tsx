@@ -158,7 +158,16 @@ export const HomePage = () => {
         <h1 className="font-sans text-6xl md:text-[length:min(8rem,calc((100vw-11rem)/8.1))] font-black tracking-tighter leading-[0.8] mb-5 md:mb-8 ml-[-0.05em]">
           <GlitchTitle text={t('home.title')} />
         </h1>
-        <p className="text-base md:text-xl text-[#FFCC00]">{t('home.subtitle')}</p>
+        <p className="text-base md:text-xl text-[#FFCC00]">
+          <Trans
+            i18nKey="home.subtitle"
+            components={[
+              <Link to="/cv" />,
+              <Link to="/photos" />,
+              <a href="https://radiovoltrega.com/endramaliats" target="_blank" rel="noopener noreferrer" />,
+            ]}
+          />
+        </p>
       </header>
 
       <main className="flex-grow grid content-start grid-cols-1 lg:grid-cols-12 gap-10 md:gap-20">

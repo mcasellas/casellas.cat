@@ -3,10 +3,10 @@
     "legal": "Legal notice and privacy",
     "links": "Links",
     "descriptions": {
-      "cv": "Résumé of Marc Casellas, computer engineer specialized in NetDevOps, automation, monitoring and networking.",
+      "cv": "Curriculum vitae of Marc Casellas, computer engineer specialized in NetDevOps, automation, monitoring and networking.",
       "photos": "Photography by Marc Casellas: travel, mountains, street, nature and traditions.",
       "album": "{{album}}: photographs by Marc Casellas.",
-      "links": "Marc Casellas links: portfolio, résumé and social media.",
+      "links": "Marc Casellas links: portfolio, curriculum vitae and social media.",
       "legal": "Legal notice and privacy policy of casellas.cat."
     },
     "title": "Marc Casellas | NetDevOps & Photography",
@@ -14,12 +14,12 @@
   },
   "home": {
     "title": "MARC CASELLAS",
-    "subtitle": "computer engineer (upc) / photography / radio",
+    "subtitle": "<0>computer engineer (upc)</0> / <1>photography</1> / <2>radio</2>",
     "p1": "Hi, I'm Marc. Born in Osona, Catalonia.",
     "p2": "I'm a <1>computer engineer</1> by profession, specialized in NetDevOps, monitoring and automation.",
     "p3": "Outside the tech world, I am passionate about capturing and telling stories. I do this through photography—especially mountain, landscape, and street—and also on the radio. This space showcases a part of this more personal and creative side.",
     "links": {
-      "cv": "Résumé",
+      "cv": "Curriculum vitae",
       "cv_desc": "netdevops, networks and automation",
       "photos": "Photography",
       "photos_desc": "travel, mountains and street",
@@ -45,7 +45,7 @@
   },
   "breadcrumb": {
     "home": "HOME",
-    "cv": "CV",
+    "cv": "Curriculum Vitae",
     "photos": "PHOTOGRAPHY"
   },
   "hola": {
@@ -69,7 +69,7 @@
     }
   },
   "cv": {
-    "title": "RESUME",
+    "title": "CURRICULUM VITAE",
     "status": "CURRENTLY",
     "about": {
       "title": "Profile",
@@ -173,6 +173,10 @@
     "next": "Next photo",
     "photo_alt": "Photo {{index}} of {{total}}, {{album}}",
     "title": "PHOTOGRAPHY PORTFOLIO",
+    "recent": "Latest",
+    "neighbour_albums": "Neighbouring albums",
+    "previous_album": "previous",
+    "next_album": "next",
     "category_label": "{{category}} Portfolio",
     "not_found": "No images found in this category.",
     "usage_notice": "Personal, non-commercial use only. Do not reproduce without permission.",

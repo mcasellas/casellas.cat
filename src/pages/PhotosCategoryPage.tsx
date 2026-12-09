@@ -243,6 +243,22 @@ export const PhotosCategoryPage = () => {
     return <Navigate to="/photos" replace />;
   }
 
+  // Àlbums veïns: subcategories germanes dins d'una subcategoria; si no, les categories.
+  // En cercle: l'anterior del primer és l'últim i el següent de l'últim és el primer.
+  const siblingSlugs = subcategory ? getSubcategorySlugs(category!) : getCategorySlugs();
+  const currentSlug = subcategory ?? category!;
+  const currentPos = siblingSlugs.indexOf(currentSlug);
+  const neighbour = (offset: number) => {
+    const slug = siblingSlugs[(currentPos + offset + siblingSlugs.length) % siblingSlugs.length];
+    return {
+      label: subcategory
+        ? t(`photos.subcategories.${category}.${slug}`, { defaultValue: humanizeSlug(slug) })
+        : t(`photos.categories.${slug}`, { defaultValue: humanizeSlug(slug) }),
+      to: subcategory ? `/photos/${toUrlSlug(category!)}/${toUrlSlug(slug)}` : `/photos/${toUrlSlug(slug)}`,
+    };
+  };
+  const albumLinks = siblingSlugs.length > 1 && currentPos !== -1 ? { prev: neighbour(-1), next: neighbour(1) } : null;
+
   // Text alternatiu: posició a l'àlbum i, si en té, les paraules clau de la foto.
   const photoLabel = (index: number) => {
     const label = t('photos.photo_alt', { index: index + 1, total: images.length, album: subcategoryLabel || categoryLabel });
@@ -309,9 +325,22 @@ export const PhotosCategoryPage = () => {
         ) : !isLoadingSubcategories && subcategoryPreviews.length === 0 ? (
           <p className="py-20 text-center italic text-[#999]">{t('photos.not_found')}</p>
         ) : null}
+
+        {albumLinks && !isLoading && (
+          <nav aria-label={t('photos.neighbour_albums')} className="grid grid-cols-2 gap-4 border-t border-[#262626] pt-6">
+            {([['prev', albumLinks.prev, '←', t('photos.previous_album'), ''], ['next', albumLinks.next, '→', t('photos.next_album'), 'text-right']] as const).map(([key, link, arrow, caption, align]) => (
+              <Link key={key} to={link.to} className={`group block ${align}`}>
+                <span className="block text-xs text-[#999]">{key === 'prev' ? `${arrow} ${caption}` : `${caption} ${arrow}`}</span>
+                <span className="block font-light text-2xl md:text-3xl text-white transition-colors group-hover:text-[#FFCC00] group-hover:italic group-active:text-[#FFCC00]">
+                  {link.label}
+                </span>
+              </Link>
+            ))}
+          </nav>
+        )}
       </motion.main>
 
-      <Footer showUsageNotice />
+      <Footer showUsageNotice tight={!!albumLinks} />
       </div>
 
       <AnimatePresence>
