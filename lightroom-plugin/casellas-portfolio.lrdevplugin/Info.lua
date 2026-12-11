@@ -12,5 +12,5 @@ return {
 	},
 
 	-- Versió: any.mes.incremental (l'incremental torna a 1 cada mes).
-	VERSION = { major = 2026, minor = 12, revision = 3, build = 0, display = '2026.12.3' },
+	VERSION = { major = 2026, minor = 12, revision = 4, build = 0, display = '2026.12.4' },
 }

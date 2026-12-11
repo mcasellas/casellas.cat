@@ -222,9 +222,18 @@ function exportServiceProvider.startDialogForCollectionSettings(viewFactory, inf
 	end
 end
 
+-- Al diàleg d'un Collection Set, Lightroom dona la configuració a
+-- info.collectionSettings (igual que a les col·leccions; és la que desa i la
+-- que retorna getCollectionSetInfoSummary). Es mira també collectionSetSettings
+-- per si de cas.
+local function setSettings(info)
+	return info.collectionSettings or info.collectionSetSettings
+end
+
 function exportServiceProvider.startDialogForCollectionSetSettings(viewFactory, info)
-	if info.collectionSetSettings.exportGps == nil then
-		info.collectionSetSettings.exportGps = false
+	local settings = setSettings(info)
+	if settings and settings.exportGps == nil then
+		settings.exportGps = false
 	end
 end
 
@@ -280,6 +289,8 @@ local function mapSettingsView(f, settings, title, inheritedFrom)
 			enabled = false,
 		}
 	else
+		-- Sense valor (nil) la casella surt com a "-": es posa false.
+		if settings.exportGps == nil then settings.exportGps = false end
 		checkbox = f:checkbox {
 			title = title,
 			value = LrView.bind { key = 'exportGps', object = settings },
@@ -307,7 +318,7 @@ function exportServiceProvider.viewForCollectionSettings(f, publishSettings, inf
 end
 
 function exportServiceProvider.viewForCollectionSetSettings(f, publishSettings, info)
-	return mapSettingsView(f, info.collectionSetSettings,
+	return mapSettingsView(f, setSettings(info),
 		'Exporta les coordenades GPS al mapa (també de totes les col·leccions filles)',
 		gpsInheritedFromInfo(info, info.publishedCollectionSet))
 end
