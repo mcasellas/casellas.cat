@@ -30,6 +30,7 @@ local LrTasks = import 'LrTasks'
 local LrView = import 'LrView'
 
 local PortfolioSync = dofile(LrPathUtils.child(_PLUGIN.path, 'PortfolioSync.lua'))
+local PhotoGps = dofile(LrPathUtils.child(_PLUGIN.path, 'PhotoGps.lua'))
 
 local exportServiceProvider = {}
 
@@ -211,6 +212,36 @@ function exportServiceProvider.sectionsForTopOfDialog(f, propertyTable)
 	}
 end
 
+-- Configuració per col·lecció: si s'exporten les coordenades GPS de les seves
+-- fotos al mapa de la web (/photos/map). Per defecte NO (privacitat).
+function exportServiceProvider.startDialogForCollectionSettings(viewFactory, info)
+	if info.collectionSettings.exportGps == nil then
+		info.collectionSettings.exportGps = false
+	end
+end
+
+function exportServiceProvider.viewForCollectionSettings(f, publishSettings, info)
+	return f:group_box {
+		title = 'aGit@ — Mapa',
+		fill_horizontal = 1,
+		f:row {
+			f:checkbox {
+				title = 'Exporta les coordenades GPS al mapa (/photos/map)',
+				value = LrView.bind { key = 'exportGps', object = info.collectionSettings },
+			},
+		},
+		f:row {
+			f:static_text {
+				fill_horizontal = 1,
+				width_in_chars = 50,
+				height_in_lines = 3,
+				title = "Les coordenades es publiquen arrodonides (~100 m) a src/data/photo-gps.json. "
+					.. "Si el desactives, en tornar a publicar les fotos es treuen del mapa.",
+			},
+		},
+	}
+end
+
 local function categoryFromCollectionName(name)
 	return (PortfolioSync.foldCase(name):gsub('%s+', '_'))
 end
@@ -268,11 +299,20 @@ end
 -- amb el mateix nom net). S'ha de cridar dins d'una async task.
 local function removePublishedFiles(publishSettings, photoIds, keepWebpKeys)
 	local originalsRoot = LrPathUtils.child(publishSettings.repoRoot, 'originals')
+	local gpsOps = {}
 	for _, photoId in ipairs(photoIds) do
 		if LrFileUtils.exists(photoId) then
 			LrFileUtils.delete(photoId)
 		end
 		PortfolioSync.removeEmptyDirs(LrPathUtils.parent(photoId), originalsRoot)
+
+		do
+			local category, subcategory = categoryAndSubcategoryFromPath(photoId)
+			local filename = LrPathUtils.leafName(photoId)
+			if category and not (keepWebpKeys and keepWebpKeys[webpKey(category, subcategory, filename)]) then
+				table.insert(gpsOps, { action = 'remove', key = PhotoGps.key(category, subcategory, PortfolioSync.cleanStem(filename)) })
+			end
+		end
 
 		if publishSettings.runSync then
 			local category, subcategory = categoryAndSubcategoryFromPath(photoId)
@@ -282,6 +322,7 @@ local function removePublishedFiles(publishSettings, photoIds, keepWebpKeys)
 			end
 		end
 	end
+	PhotoGps.apply(publishSettings.repoRoot, gpsOps)
 end
 
 -- Totes les col·leccions de publicació sota `node` (ell mateix si és una
@@ -487,6 +528,23 @@ function exportServiceProvider.processRenderedPhotos(functionContext, exportCont
 		progressScope:setCaption('Esborrant les còpies de la carpeta antiga...')
 		removePublishedFiles(exportSettings, stale, newKeys)
 	end
+
+	-- Coordenades del mapa: només de les col·leccions que ho tenen activat;
+	-- si no, la foto es treu del mapa (p.ex. si s'acaba de desactivar).
+	local exportGps = collectionInfo.collectionSettings and collectionInfo.collectionSettings.exportGps
+	local gpsOps = {}
+	for _, job in ipairs(jobs) do
+		if job.ok or not exportSettings.runSync then
+			local key = PhotoGps.key(job.category, job.subcategory, PortfolioSync.cleanStem(LrPathUtils.leafName(job.path)))
+			local gps = exportGps and job.rendition.photo:getRawMetadata('gps') or nil
+			if gps and gps.latitude and gps.longitude then
+				table.insert(gpsOps, { action = 'set', key = key, lat = gps.latitude, lon = gps.longitude })
+			else
+				table.insert(gpsOps, { action = 'remove', key = key })
+			end
+		end
+	end
+	PhotoGps.apply(exportSettings.repoRoot, gpsOps)
 
 	if exportSettings.gitPublish then
 		progressScope:setCaption('Publicant a git...')
