@@ -212,22 +212,30 @@ function exportServiceProvider.sectionsForTopOfDialog(f, propertyTable)
 	}
 end
 
--- Configuració per col·lecció: si s'exporten les coordenades GPS de les seves
--- fotos al mapa de la web (/photos/map). Per defecte NO (privacitat).
+-- Configuració del mapa: si s'exporten les coordenades GPS de les fotos al
+-- mapa de la web (/photos/map). Per defecte NO (privacitat). Es pot activar
+-- a una categoria (Collection Set) —i l'hereten totes les seves col·leccions
+-- filles— o només a una col·lecció concreta.
 function exportServiceProvider.startDialogForCollectionSettings(viewFactory, info)
 	if info.collectionSettings.exportGps == nil then
 		info.collectionSettings.exportGps = false
 	end
 end
 
-function exportServiceProvider.viewForCollectionSettings(f, publishSettings, info)
+function exportServiceProvider.startDialogForCollectionSetSettings(viewFactory, info)
+	if info.collectionSetSettings.exportGps == nil then
+		info.collectionSetSettings.exportGps = false
+	end
+end
+
+local function mapSettingsView(f, settings, title)
 	return f:group_box {
 		title = 'aGit@ — Mapa',
 		fill_horizontal = 1,
 		f:row {
 			f:checkbox {
-				title = 'Exporta les coordenades GPS al mapa (/photos/map)',
-				value = LrView.bind { key = 'exportGps', object = info.collectionSettings },
+				title = title,
+				value = LrView.bind { key = 'exportGps', object = settings },
 			},
 		},
 		f:row {
@@ -240,6 +248,35 @@ function exportServiceProvider.viewForCollectionSettings(f, publishSettings, inf
 			},
 		},
 	}
+end
+
+function exportServiceProvider.viewForCollectionSettings(f, publishSettings, info)
+	return mapSettingsView(f, info.collectionSettings, 'Exporta les coordenades GPS al mapa (/photos/map)')
+end
+
+function exportServiceProvider.viewForCollectionSetSettings(f, publishSettings, info)
+	return mapSettingsView(f, info.collectionSetSettings,
+		'Exporta les coordenades GPS al mapa (també de totes les col·leccions filles)')
+end
+
+-- Es exporten les coordenades si ho té activat la col·lecció o qualsevol dels
+-- Collection Sets pare (la categoria i els seus ancestres).
+local function shouldExportGps(publishedCollection, collectionInfo)
+	if collectionInfo and collectionInfo.collectionSettings and collectionInfo.collectionSettings.exportGps then
+		return true
+	end
+	local node = publishedCollection
+	for _ = 1, 10 do
+		if not (node and node.getParent) then return false end
+		local ok, parent = LrTasks.pcall(function() return node:getParent() end)
+		if not ok or not parent then return false end
+		local okInfo, setInfo = LrTasks.pcall(function() return parent:getCollectionSetInfoSummary() end)
+		if okInfo and setInfo and setInfo.collectionSettings and setInfo.collectionSettings.exportGps then
+			return true
+		end
+		node = parent
+	end
+	return false
 end
 
 local function categoryFromCollectionName(name)
@@ -531,7 +568,7 @@ function exportServiceProvider.processRenderedPhotos(functionContext, exportCont
 
 	-- Coordenades del mapa: només de les col·leccions que ho tenen activat;
 	-- si no, la foto es treu del mapa (p.ex. si s'acaba de desactivar).
-	local exportGps = collectionInfo.collectionSettings and collectionInfo.collectionSettings.exportGps
+	local exportGps = shouldExportGps(exportContext.publishedCollection, collectionInfo)
 	local gpsOps = {}
 	for _, job in ipairs(jobs) do
 		if job.ok or not exportSettings.runSync then
