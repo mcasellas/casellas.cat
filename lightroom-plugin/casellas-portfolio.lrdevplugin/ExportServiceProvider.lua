@@ -228,16 +228,67 @@ function exportServiceProvider.startDialogForCollectionSetSettings(viewFactory, 
 	end
 end
 
-local function mapSettingsView(f, settings, title)
+-- Primer Collection Set ancestre de `node` que té el mapa activat (nom), o nil.
+local function gpsInheritedFrom(node)
+	for _ = 1, 10 do
+		if not (node and node.getParent) then return nil end
+		local ok, parent = LrTasks.pcall(function() return node:getParent() end)
+		if not ok or not parent then return nil end
+		local okInfo, setInfo = LrTasks.pcall(function() return parent:getCollectionSetInfoSummary() end)
+		if okInfo and setInfo and setInfo.collectionSettings and setInfo.collectionSettings.exportGps then
+			return (parent.getName and parent:getName()) or '?'
+		end
+		node = parent
+	end
+	return nil
+end
+
+-- En crear una col·lecció o un Set nou encara no hi ha objecte: es busca el
+-- pare (darrer de info.parents) dins del servei de publicació.
+local function findSetById(node, id)
+	if not (node and node.getChildCollectionSets) then return nil end
+	for _, set in ipairs(node:getChildCollectionSets() or {}) do
+		if set.localIdentifier == id then return set end
+		local found = findSetById(set, id)
+		if found then return found end
+	end
+	return nil
+end
+
+local function gpsInheritedFromInfo(info, own)
+	if own then return gpsInheritedFrom(own) end
+	local parents = info.parents
+	local last = parents and parents[#parents]
+	if not (last and info.publishService) then return nil end
+	local ok, parentSet = LrTasks.pcall(function() return findSetById(info.publishService, last.localCollectionId) end)
+	if not ok or not parentSet then return nil end
+	local okInfo, setInfo = LrTasks.pcall(function() return parentSet:getCollectionSetInfoSummary() end)
+	if okInfo and setInfo and setInfo.collectionSettings and setInfo.collectionSettings.exportGps then
+		return parentSet:getName()
+	end
+	return gpsInheritedFrom(parentSet)
+end
+
+-- Si un pare ja ho té activat, la casella surt marcada i bloquejada (no es
+-- desa: si es desactiva el pare, la filla torna a dependre de la seva).
+local function mapSettingsView(f, settings, title, inheritedFrom)
+	local checkbox
+	if inheritedFrom then
+		checkbox = f:checkbox {
+			title = title .. ' — heretat de «' .. inheritedFrom .. '»',
+			value = true,
+			enabled = false,
+		}
+	else
+		checkbox = f:checkbox {
+			title = title,
+			value = LrView.bind { key = 'exportGps', object = settings },
+		}
+	end
 	return f:group_box {
 		title = 'aGit@ — Mapa',
 		fill_horizontal = 1,
-		f:row {
-			f:checkbox {
-				title = title,
-				value = LrView.bind { key = 'exportGps', object = settings },
-			},
-		},
+		f:row { checkbox },
 		f:row {
 			f:static_text {
 				fill_horizontal = 1,
@@ -251,12 +302,14 @@ local function mapSettingsView(f, settings, title)
 end
 
 function exportServiceProvider.viewForCollectionSettings(f, publishSettings, info)
-	return mapSettingsView(f, info.collectionSettings, 'Exporta les coordenades GPS al mapa (/photos/map)')
+	return mapSettingsView(f, info.collectionSettings, 'Exporta les coordenades GPS al mapa (/photos/map)',
+		gpsInheritedFromInfo(info, info.publishedCollection))
 end
 
 function exportServiceProvider.viewForCollectionSetSettings(f, publishSettings, info)
 	return mapSettingsView(f, info.collectionSetSettings,
-		'Exporta les coordenades GPS al mapa (també de totes les col·leccions filles)')
+		'Exporta les coordenades GPS al mapa (també de totes les col·leccions filles)',
+		gpsInheritedFromInfo(info, info.publishedCollectionSet))
 end
 
 -- Es exporten les coordenades si ho té activat la col·lecció o qualsevol dels
@@ -265,18 +318,7 @@ local function shouldExportGps(publishedCollection, collectionInfo)
 	if collectionInfo and collectionInfo.collectionSettings and collectionInfo.collectionSettings.exportGps then
 		return true
 	end
-	local node = publishedCollection
-	for _ = 1, 10 do
-		if not (node and node.getParent) then return false end
-		local ok, parent = LrTasks.pcall(function() return node:getParent() end)
-		if not ok or not parent then return false end
-		local okInfo, setInfo = LrTasks.pcall(function() return parent:getCollectionSetInfoSummary() end)
-		if okInfo and setInfo and setInfo.collectionSettings and setInfo.collectionSettings.exportGps then
-			return true
-		end
-		node = parent
-	end
-	return false
+	return gpsInheritedFrom(publishedCollection) ~= nil
 end
 
 local function categoryFromCollectionName(name)
