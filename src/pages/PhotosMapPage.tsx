@@ -59,10 +59,12 @@ export const PhotosMapPage = () => {
   useEffect(() => {
     if (!el.current || !hasPhotos) return;
     const map = L.map(el.current, { worldCopyJump: true, minZoom: 2, maxZoom: MAX_ZOOM, zoomSnap: 0.5 });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // CARTO Dark Matter: dades d'OpenStreetMap amb estil fosc i minimalista.
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
       maxZoom: MAX_ZOOM,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      className: 'osm-bw',
+      subdomains: 'abcd',
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
     }).addTo(map);
     map.fitBounds(L.latLngBounds(PHOTOS.map((p) => [p.lat, p.lon] as [number, number])), { padding: [60, 60], maxZoom: 12 });
 
@@ -124,7 +126,7 @@ export const PhotosMapPage = () => {
       />
       <motion.main initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="flex-grow flex flex-col">
         {hasPhotos ? (
-          <div ref={el} className="w-full h-[70vh] min-h-[420px] bg-[#161616] border border-white/10" />
+          <div ref={el} className="w-full h-[70vh] min-h-[420px] bg-[#0e0e0e] border border-white/10" />
         ) : (
           <p className="py-20 text-center italic text-[#999]">{t('photos.map_empty')}</p>
         )}

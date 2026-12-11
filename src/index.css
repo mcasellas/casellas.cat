@@ -108,14 +108,17 @@
   100% { clip: rect(8px, 9999px, 126px, 0); }
 }
 
-/* /photos/map: mapa d'OpenStreetMap en blanc i negre, amb rodones grogues. */
-.osm-bw { filter: grayscale(1) contrast(1.05) brightness(1.05); }
-.leaflet-container { font-family: inherit; background: #e8e8e8; }
+/* /photos/map: mapa fosc (CARTO Dark Matter), amb rodones grogues. */
+.leaflet-container { font-family: inherit; background: #0e0e0e; }
+.leaflet-container .leaflet-control-attribution { background: rgba(0, 0, 0, .6); color: #888; }
+.leaflet-container .leaflet-control-attribution a { color: #aaa; }
+.leaflet-bar a, .leaflet-bar a:hover { background: #161616; color: #f0f0f0; border-bottom-color: #333; }
+.leaflet-bar { border-color: #333 !important; }
 .map-bubble {
   display: flex; align-items: center; justify-content: center;
   border-radius: 9999px; background: #FFCC00; color: #000;
   border: 2px solid #000; font-weight: 700; font-size: 13px;
-  box-shadow: 0 0 0 4px rgba(255, 204, 0, .3); cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(255, 204, 0, .2); cursor: pointer;
   transition: transform .15s;
 }
 .map-bubble:hover { transform: scale(1.1); }
