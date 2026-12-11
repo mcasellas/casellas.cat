@@ -146,6 +146,14 @@ function PortfolioSync.generateForPhoto(repoRoot, category, origPath, subcategor
 	))
 	local fullExit = execute(magickCommand(string.format('-quiet "%s" -quality 75 "%s" 2>>"%s"', origPath, full, errFile)))
 	local thumbExit = execute(magickCommand(string.format('-quiet "%s" -quality 60 -resize "580x580>" -strip "%s" 2>>"%s"', origPath, thumb, errFile)))
+	-- La foto gran conserva les metadades de l'original; es redueixen al mínim
+	-- (model, obertura, velocitat, ISO, data, autoria i paraules clau) perquè no
+	-- quedin números de sèrie, objectiu, historial d'edició, etc. a la web.
+	local minimizeExit = 1
+	if fullExit == 0 then
+		local script = child(repoRoot, 'scripts', 'minimize-metadata.mjs')
+		minimizeExit = execute(string.format('""node" "%s" "%s" 2>>"%s""', script, full, errFile))
+	end
 
 	local stderr = ''
 	if LrFileUtils.exists(errFile) then
@@ -153,10 +161,10 @@ function PortfolioSync.generateForPhoto(repoRoot, category, origPath, subcategor
 		LrFileUtils.delete(errFile)
 	end
 
-	if fullExit ~= 0 or thumbExit ~= 0 or not LrFileUtils.exists(full) or not LrFileUtils.exists(thumb) then
+	if fullExit ~= 0 or thumbExit ~= 0 or minimizeExit ~= 0 or not LrFileUtils.exists(full) or not LrFileUtils.exists(thumb) then
 		appendLog(repoRoot, string.format(
-			'ERROR generant %s (%s) — codis magick: full=%s thumb=%s%s',
-			stem, label, tostring(fullExit), tostring(thumbExit),
+			'ERROR generant %s (%s) — codis magick: full=%s thumb=%s metadades=%s%s',
+			stem, label, tostring(fullExit), tostring(thumbExit), tostring(minimizeExit),
 			stderr ~= '' and ('\n    ' .. stderr:gsub('\r?\n', '\n    ')) or ''
 		))
 		-- Sense diàleg aquí (amb moltes fotos seria un per foto): qui crida
