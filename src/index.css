@@ -108,7 +108,7 @@
   100% { clip: rect(8px, 9999px, 126px, 0); }
 }
 
-/* /photos/map: mapa fosc (CARTO Dark Matter), amb rodones grogues. */
+/* /photos/map: mapa fosc (Esri Dark Gray Canvas), amb rodones grogues. */
 .leaflet-container { font-family: inherit; background: #0e0e0e; }
 .leaflet-container .leaflet-control-attribution { background: rgba(0, 0, 0, .6); color: #888; }
 .leaflet-container .leaflet-control-attribution a { color: #aaa; }

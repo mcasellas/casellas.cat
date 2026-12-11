@@ -59,13 +59,15 @@ export const PhotosMapPage = () => {
   useEffect(() => {
     if (!el.current || !hasPhotos) return;
     const map = L.map(el.current, { worldCopyJump: true, minZoom: 2, maxZoom: MAX_ZOOM, zoomSnap: 0.5 });
-    // CARTO Dark Matter: dades d'OpenStreetMap amb estil fosc i minimalista.
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    // Esri Dark Gray Canvas (fons + etiquetes a part): fosc i minimalista, sense clau.
+    const esri = (layer: string) =>
+      `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${layer}/MapServer/tile/{z}/{y}/{x}`;
+    L.tileLayer(esri('World_Dark_Gray_Base'), {
       maxZoom: MAX_ZOOM,
-      subdomains: 'abcd',
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      maxNativeZoom: 16,
+      attribution: '&copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
+    L.tileLayer(esri('World_Dark_Gray_Reference'), { maxZoom: MAX_ZOOM, maxNativeZoom: 16 }).addTo(map);
     map.fitBounds(L.latLngBounds(PHOTOS.map((p) => [p.lat, p.lon] as [number, number])), { padding: [60, 60], maxZoom: 12 });
 
     const layer = L.layerGroup().addTo(map);
