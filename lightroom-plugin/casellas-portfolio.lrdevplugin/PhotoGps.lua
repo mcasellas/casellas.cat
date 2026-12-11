@@ -17,7 +17,6 @@ function PhotoGps.key(category, subcategory, cleanStem)
 end
 
 -- ops: llista de { action = 'set'|'remove', key = ..., lat = ..., lon = ... }
---      o { action = 'keep', categories = 'cat1,cat2' } (treu la resta de categories)
 function PhotoGps.apply(repoRoot, ops)
 	if #ops == 0 then return true end
 	local tmpDir = LrPathUtils.getStandardFilePath('temp')
@@ -29,8 +28,6 @@ function PhotoGps.apply(repoRoot, ops)
 	for _, op in ipairs(ops) do
 		if op.action == 'set' then
 			f:write(string.format('set\t%s\t%.6f\t%.6f\n', op.key, op.lat, op.lon))
-		elseif op.action == 'keep' then
-			f:write(string.format('keep\t%s\n', op.categories))
 		else
 			f:write(string.format('remove\t%s\n', op.key))
 		end

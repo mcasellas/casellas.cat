@@ -3,7 +3,6 @@
 // separades per tabulador:
 //   set<TAB>categoria/[subcategoria/]foto.webp<TAB>lat<TAB>lon
 //   remove<TAB>categoria/[subcategoria/]foto.webp
-//   keep<TAB>cat1,cat2        (treu les fotos de qualsevol altra categoria)
 // Les coordenades s'arrodoneixen a 3 decimals (~100 m) perquè no quedi
 // publicada l'adreça exacta (p.ex. casa).
 //
@@ -21,12 +20,7 @@ if (!opsFile) {
 const data = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
 const round = (n) => Math.round(n * 1000) / 1000;
 for (const line of fs.readFileSync(opsFile, 'utf8').split(/\r?\n/)) {
-  const [op, key = '', lat, lon] = line.split('\t');
-  if (op === 'keep') {
-    const keep = new Set(key.split(',').map((c) => c.trim()).filter(Boolean));
-    for (const k of Object.keys(data)) if (!keep.has(k.split('/')[0])) delete data[k];
-    continue;
-  }
+  const [op, key, lat, lon] = line.split('\t');
   if (!key) continue;
   if (op === 'set' && Number.isFinite(+lat) && Number.isFinite(+lon)) data[key] = [round(+lat), round(+lon)];
   else if (op === 'remove') delete data[key];
