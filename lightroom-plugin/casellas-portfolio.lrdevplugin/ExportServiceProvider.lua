@@ -81,6 +81,9 @@ exportServiceProvider.exportPresetFields = {
 	{ key = 'runSync', default = true },
 	{ key = 'gitPublish', default = true },
 	{ key = 'parallelWorkers', default = 0 },
+	-- Categories (separades per comes) de les quals s'exporten les coordenades
+	-- GPS al mapa (/photos/map). Buit = cap (per defecte, per privacitat).
+	{ key = 'gpsCategories', default = '' },
 
 	-- Configuració fixa de l'exportació (JPEG d'alta qualitat, sense retall).
 	{ key = 'LR_format', default = 'JPEG' },
@@ -151,8 +154,80 @@ local function runSyncAll(propertyTable)
 	end)
 end
 
+-- Categories = subcarpetes de primer nivell de originals/.
+local function listCategories(repoRoot)
+	local out = {}
+	local root = repoRoot and LrPathUtils.child(repoRoot, 'originals')
+	if root and LrFileUtils.exists(root) == 'directory' then
+		for dir in LrFileUtils.directoryEntries(root) do
+			if LrFileUtils.exists(dir) == 'directory' then
+				table.insert(out, LrPathUtils.leafName(dir))
+			end
+		end
+	end
+	table.sort(out)
+	return out
+end
+
+local function gpsCategorySet(str)
+	local set = {}
+	for c in (str or ''):gmatch('[^,]+') do
+		c = c:match('^%s*(.-)%s*$')
+		if c ~= '' then set[c] = true end
+	end
+	return set
+end
+
+-- Una casella per categoria (totes desactivades per defecte). Les
+-- subcategories (col·leccions filles del Set) hereten la de la categoria.
+local function gpsCategoryRows(f, propertyTable)
+	local categories = listCategories(propertyTable.repoRoot)
+	if #categories == 0 then
+		return { f:row { f:static_text { title = "(No s'han trobat categories a originals/.)" } } }
+	end
+	local selected = gpsCategorySet(propertyTable.gpsCategories)
+	local keys = {}
+	local function rebuild()
+		local list = {}
+		for i, c in ipairs(categories) do
+			if propertyTable[keys[i]] then table.insert(list, c) end
+		end
+		propertyTable.gpsCategories = table.concat(list, ',')
+	end
+	local rows, current = {}, nil
+	for i, c in ipairs(categories) do
+		keys[i] = 'gpsCategory_' .. i
+		propertyTable[keys[i]] = selected[c] == true
+		propertyTable:addObserver(keys[i], rebuild)
+		if (i - 1) % 4 == 0 then
+			current = {}
+			table.insert(rows, current)
+		end
+		table.insert(current, f:checkbox { title = c, value = LrView.bind(keys[i]), width = LrView.share('gps_cat_width') })
+	end
+	local views = {}
+	for _, r in ipairs(rows) do table.insert(views, f:row(r)) end
+	return views
+end
+
 function exportServiceProvider.sectionsForTopOfDialog(f, propertyTable)
+	local mapSection = {
+		title = 'aGit@ — Mapa de fotos (/photos/map)',
+		f:row {
+			f:static_text {
+				fill_horizontal = 1,
+				width_in_chars = 60,
+				height_in_lines = 3,
+				title = "Categories de les quals s'exporten les coordenades GPS (també les seves "
+					.. "subcategories). Es publiquen arrodonides (~100 m) a src/data/photo-gps.json. "
+					.. "Les fotos ja publicades s'actualitzen en tornar-les a publicar.",
+			},
+		},
+	}
+	for _, row in ipairs(gpsCategoryRows(f, propertyTable)) do table.insert(mapSection, row) end
+
 	return {
+		mapSection,
 		{
 			title = 'aGit@ — Sincronització amb originals/',
 
@@ -210,73 +285,6 @@ function exportServiceProvider.sectionsForTopOfDialog(f, propertyTable)
 			},
 		},
 	}
-end
-
--- Configuració del mapa: si s'exporten les coordenades GPS de les fotos al
--- mapa de la web (/photos/map). Per defecte NO (privacitat). Es pot activar
--- a una categoria (Collection Set) —i l'hereten totes les seves col·leccions
--- filles— o només a una col·lecció concreta.
-function exportServiceProvider.startDialogForCollectionSettings(viewFactory, info)
-	if info.collectionSettings.exportGps == nil then
-		info.collectionSettings.exportGps = false
-	end
-end
-
-function exportServiceProvider.startDialogForCollectionSetSettings(viewFactory, info)
-	if info.collectionSetSettings.exportGps == nil then
-		info.collectionSetSettings.exportGps = false
-	end
-end
-
-local function mapSettingsView(f, settings, title)
-	return f:group_box {
-		title = 'aGit@ — Mapa',
-		fill_horizontal = 1,
-		f:row {
-			f:checkbox {
-				title = title,
-				value = LrView.bind { key = 'exportGps', object = settings },
-			},
-		},
-		f:row {
-			f:static_text {
-				fill_horizontal = 1,
-				width_in_chars = 50,
-				height_in_lines = 3,
-				title = "Les coordenades es publiquen arrodonides (~100 m) a src/data/photo-gps.json. "
-					.. "Si el desactives, en tornar a publicar les fotos es treuen del mapa.",
-			},
-		},
-	}
-end
-
-function exportServiceProvider.viewForCollectionSettings(f, publishSettings, info)
-	return mapSettingsView(f, info.collectionSettings, 'Exporta les coordenades GPS al mapa (/photos/map)')
-end
-
-function exportServiceProvider.viewForCollectionSetSettings(f, publishSettings, info)
-	return mapSettingsView(f, info.collectionSetSettings,
-		'Exporta les coordenades GPS al mapa (també de totes les col·leccions filles)')
-end
-
--- Es exporten les coordenades si ho té activat la col·lecció o qualsevol dels
--- Collection Sets pare (la categoria i els seus ancestres).
-local function shouldExportGps(publishedCollection, collectionInfo)
-	if collectionInfo and collectionInfo.collectionSettings and collectionInfo.collectionSettings.exportGps then
-		return true
-	end
-	local node = publishedCollection
-	for _ = 1, 10 do
-		if not (node and node.getParent) then return false end
-		local ok, parent = LrTasks.pcall(function() return node:getParent() end)
-		if not ok or not parent then return false end
-		local okInfo, setInfo = LrTasks.pcall(function() return parent:getCollectionSetInfoSummary() end)
-		if okInfo and setInfo and setInfo.collectionSettings and setInfo.collectionSettings.exportGps then
-			return true
-		end
-		node = parent
-	end
-	return false
 end
 
 local function categoryFromCollectionName(name)
@@ -566,9 +574,9 @@ function exportServiceProvider.processRenderedPhotos(functionContext, exportCont
 		removePublishedFiles(exportSettings, stale, newKeys)
 	end
 
-	-- Coordenades del mapa: només de les col·leccions que ho tenen activat;
+	-- Coordenades del mapa: només de les categories marcades al servei;
 	-- si no, la foto es treu del mapa (p.ex. si s'acaba de desactivar).
-	local exportGps = shouldExportGps(exportContext.publishedCollection, collectionInfo)
+	local exportGps = gpsCategorySet(exportSettings.gpsCategories)[category] == true
 	local gpsOps = {}
 	for _, job in ipairs(jobs) do
 		if job.ok or not exportSettings.runSync then
@@ -581,6 +589,8 @@ function exportServiceProvider.processRenderedPhotos(functionContext, exportCont
 			end
 		end
 	end
+	-- Les categories desmarcades es treuen del mapa de cop.
+	table.insert(gpsOps, { action = 'keep', categories = exportSettings.gpsCategories or '' })
 	PhotoGps.apply(exportSettings.repoRoot, gpsOps)
 
 	if exportSettings.gitPublish then

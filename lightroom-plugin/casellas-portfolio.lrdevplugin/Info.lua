@@ -11,5 +11,6 @@ return {
 		file = 'ExportServiceProvider.lua',
 	},
 
-	VERSION = { major = 1, minor = 1, revision = 0, build = 2 },
+	-- Versió: any.mes.incremental (l'incremental torna a 1 cada mes).
+	VERSION = { major = 2026, minor = 12, revision = 1, build = 0, display = '2026.12.1' },
 }
