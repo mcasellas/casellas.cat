@@ -1,5 +1,5 @@
 import { useState, useEffect, Fragment } from 'react';
-import { toUrlSlug } from '../utils/humanizeSlug';
+import { photoPath } from '../utils/photoPath';
 import { useTranslation, Trans } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
@@ -135,7 +135,7 @@ export const HomePage = () => {
   const photo = (i: number) => {
     const p = FEATURED_PHOTOS[i];
     const tag = t(PHOTO_META[i].tag);
-    const href = `/photos/${toUrlSlug(p.category)}${p.subcategory ? `/${toUrlSlug(p.subcategory)}` : ''}?photo=${encodeURIComponent(p.filename)}`;
+    const href = photoPath(p.category, p.subcategory, p.filename);
     return (
       <Link key={p.filename} to={href} className="group block">
         <div className={`relative bg-[#161616] overflow-hidden ${PHOTO_META[i].aspect}`}>
