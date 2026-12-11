@@ -455,16 +455,25 @@ export const PhotosCategoryPage = () => {
                       opacity: { duration: 0.2 },
                       scale: { duration: 0.2 }
                     }}
-                    className="absolute inset-0 flex items-center justify-center"
+                    className="absolute inset-0 flex items-center justify-center will-change-transform [backface-visibility:hidden]"
                   >
+                    {!fullReady && (
+                      <img
+                        src={images[selectedIndex].thumb}
+                        alt=""
+                        draggable={false}
+                        onLoad={recordOrientation}
+                        className="absolute inset-0 w-full h-full object-contain select-none"
+                      />
+                    )}
                     <img
                       ref={imageRef}
-                      src={fullReady ? images[selectedIndex].full : images[selectedIndex].thumb}
+                      src={images[selectedIndex].full}
                       alt={photoLabel(selectedIndex)}
                       onLoad={recordOrientation}
                       draggable={false}
                       onDragStart={(e) => e.preventDefault()}
-                      className={`${fullReady ? 'max-w-full max-h-full' : 'w-full h-full'} object-contain select-none`}
+                      className={`max-w-full max-h-full object-contain select-none ${fullReady ? '' : 'opacity-0'}`}
                       style={imageStyle}
                     />
                   </motion.div>
