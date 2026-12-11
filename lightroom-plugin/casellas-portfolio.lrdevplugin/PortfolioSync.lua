@@ -382,19 +382,20 @@ end
 function PortfolioSync.gitPublish(repoRoot)
 	withGitLock(function()
 		local portfolioRel = 'src/images/portfolio'
+		local gpsRel = 'src/data/photo-gps.json'
 
-		execute(string.format('git -C "%s" add -- "%s"', repoRoot, portfolioRel))
+		execute(string.format('git -C "%s" add -- "%s" "%s"', repoRoot, portfolioRel, gpsRel))
 
 		-- "git diff --cached --quiet" surt amb 0 si NO hi ha canvis, 1 si n'hi ha.
-		local diffExit = execute(string.format('git -C "%s" diff --cached --quiet -- "%s"', repoRoot, portfolioRel))
+		local diffExit = execute(string.format('git -C "%s" diff --cached --quiet -- "%s" "%s"', repoRoot, portfolioRel, gpsRel))
 		if diffExit == 0 then
 			appendLog(repoRoot, 'Cap canvi a git; no es fa commit.')
 			return
 		end
 
 		local commitExit = execute(string.format(
-			'git -C "%s" commit -m "Actualitza fotos del portfolio" -- "%s"',
-			repoRoot, portfolioRel
+			'git -C "%s" commit -m "Actualitza fotos del portfolio" -- "%s" "%s"',
+			repoRoot, portfolioRel, gpsRel
 		))
 		if commitExit ~= 0 then
 			appendLog(repoRoot, string.format('ERROR: git commit ha fallat (codi=%s)', tostring(commitExit)))
