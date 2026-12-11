@@ -85,7 +85,7 @@ export const getCategorySlugs = (): string[] =>
 export const getSubcategorySlugs = (category: string): string[] =>
   sortBySubcategoryOrder(category, Array.from(filenamesBySubcategory().get(category)?.keys() ?? []));
 
-const resolveThumb = (category: string, filename: string, subcategory?: string): Promise<string> | null => {
+export const resolveThumb = (category: string, filename: string, subcategory?: string): Promise<string> | null => {
   const modules = subcategory ? subThumbModules : thumbModules;
   const suffix = subcategory ? `${category}/thumbs/${subcategory}/${filename}` : `${category}/thumbs/${filename}`;
   const key = Object.keys(modules).find((k) => k.endsWith(suffix));

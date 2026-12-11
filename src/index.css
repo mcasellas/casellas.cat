@@ -125,4 +125,18 @@
 .map-popup .leaflet-popup-content-wrapper { background: #111; color: #fff; border-radius: 0; }
 .map-popup .leaflet-popup-tip { background: #111; }
 .map-popup .leaflet-popup-content { margin: 8px 12px; }
-.map-album { display: block; color: #FFCC00; text-transform: lowercase; padding: 2px 0; }
+.map-photo {
+  border-radius: 9999px; overflow: hidden; background: #161616;
+  border: 2px solid #FFCC00; box-shadow: 0 0 0 4px rgba(0, 0, 0, .5); cursor: pointer;
+  transition: transform .15s;
+}
+.map-photo:hover { transform: scale(1.12); }
+.map-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.map-tip { background: #111; border: 1px solid #333; border-radius: 0; padding: 4px; box-shadow: none; }
+.map-tip::before { display: none; }
+.map-preview { display: flex; gap: 4px; }
+.map-preview img { width: 64px; height: 64px; object-fit: cover; display: block; }
+.map-grid { display: grid; grid-template-columns: repeat(3, 88px); gap: 4px; max-height: 300px; overflow-y: auto; }
+.map-thumb { display: block; aspect-ratio: 1; overflow: hidden; }
+.map-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .85; transition: opacity .2s; }
+.map-thumb:hover img { opacity: 1; }

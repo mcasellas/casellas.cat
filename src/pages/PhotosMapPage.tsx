@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import L from 'leaflet';
@@ -6,7 +7,8 @@ import 'leaflet/dist/leaflet.css';
 import { Footer } from '../components/Footer';
 import { PageHeader } from '../components/PageHeader';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { toUrlSlug } from '../utils/humanizeSlug';
+import { photoPath } from '../utils/photoPath';
+import { resolveThumb } from '../hooks/usePortfolioImages';
 import gpsData from '../data/photo-gps.json';
 
 interface GeoPhoto {
@@ -26,8 +28,29 @@ const PHOTOS: GeoPhoto[] = Object.entries(gpsData as Record<string, number[]>).m
 const CELL = 64; // mida (px) de la cel·la d'agrupació; com més petita, més detall
 const MAX_ZOOM = 18;
 
-const albumPath = (p: GeoPhoto) =>
-  `/photos/${toUrlSlug(p.category)}${p.subcategory ? `/${toUrlSlug(p.subcategory)}` : ''}`;
+const keyOf = (p: GeoPhoto) => `${p.category}/${p.subcategory ?? ''}/${p.filename}`;
+const hrefOf = (p: GeoPhoto) => photoPath(p.category, p.subcategory, p.filename);
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+// Miniatures de les fotos del mapa (url per clau); es carreguen totes d'entrada.
+const useThumbs = () => {
+  const [thumbs, setThumbs] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all(
+      PHOTOS.map(async (p) => [keyOf(p), await (resolveThumb(p.category, p.filename, p.subcategory) ?? Promise.resolve(''))] as const),
+    ).then((entries) => {
+      if (!cancelled) setThumbs(new Map(entries.filter(([, url]) => url)));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return thumbs;
+};
+
+const thumbLink = (p: GeoPhoto, thumbs: Map<string, string>) =>
+  `<a class="map-thumb" href="${esc(hrefOf(p))}" data-spa><img src="${esc(thumbs.get(keyOf(p)) ?? '')}" alt="" loading="lazy" /></a>`;
 
 interface Cluster { photos: GeoPhoto[]; lat: number; lon: number }
 
@@ -53,6 +76,16 @@ const cluster = (map: L.Map): Cluster[] => {
 export const PhotosMapPage = () => {
   const { t } = useTranslation();
   const el = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const thumbs = useThumbs();
+  const thumbsRef = useRef(thumbs);
+  const renderRef = useRef<() => void>(undefined);
+
+  // En arribar les miniatures es redibuixen els marcadors (sense tocar la vista).
+  useEffect(() => {
+    thumbsRef.current = thumbs;
+    renderRef.current?.();
+  }, [thumbs]);
   useDocumentTitle(`${t('photos.map')} · ${t('home.links.photos')}`, t('seo.descriptions.map'));
   const hasPhotos = useMemo(() => PHOTOS.length > 0, []);
 
@@ -72,49 +105,79 @@ export const PhotosMapPage = () => {
 
     const layer = L.layerGroup().addTo(map);
     const render = () => {
+      const thumbs = thumbsRef.current;
       layer.clearLayers();
       for (const c of cluster(map)) {
         const n = c.photos.length;
-        const size = Math.round(30 + Math.min(Math.sqrt(n) * 7, 40));
-        const marker = L.marker([c.lat, c.lon], {
-          icon: L.divIcon({
-            className: '',
-            html: `<div class="map-bubble" style="width:${size}px;height:${size}px">${n}</div>`,
-            iconSize: [size, size],
-          }),
-          keyboard: true,
-          title: String(n),
-        });
-        marker.on('click', () => {
-          const bounds = L.latLngBounds(c.photos.map((p) => [p.lat, p.lon] as [number, number]));
-          const sameSpot = bounds.getSouthWest().equals(bounds.getNorthEast(), 1e-5);
-          if (!sameSpot && map.getZoom() < MAX_ZOOM) {
-            map.flyToBounds(bounds, { padding: [80, 80], maxZoom: MAX_ZOOM, duration: 0.6 });
-            return;
-          }
-          // Totes al mateix punt: enllaç als àlbums que hi ha.
-          const albums = new Map<string, { href: string; name: string; n: number }>();
-          for (const p of c.photos) {
-            const href = albumPath(p);
-            const name = decodeURIComponent(href.slice('/photos/'.length)).replace(/[-/]/g, ' · ');
-            const a = albums.get(href) ?? { href, name, n: 0 };
-            a.n++;
-            albums.set(href, a);
-          }
-          const html = [...albums.values()]
-            .map((a) => `<a class="map-album" href="${a.href}">${a.name} (${a.n})</a>`)
+        const first = c.photos[0];
+        const firstThumb = thumbs.get(keyOf(first));
+        let marker: L.Marker;
+        if (n === 1) {
+          // Foto sola: el marcador és la mateixa miniatura; clic = obre la foto.
+          const size = 52;
+          marker = L.marker([c.lat, c.lon], {
+            icon: L.divIcon({
+              className: '',
+              html: `<div class="map-photo" style="width:${size}px;height:${size}px">${firstThumb ? `<img src="${esc(firstThumb)}" alt="" />` : ''}</div>`,
+              iconSize: [size, size],
+            }),
+            keyboard: true,
+            title: first.filename,
+          });
+          marker.on('click', () => navigate(hrefOf(first)));
+        } else {
+          const size = Math.round(30 + Math.min(Math.sqrt(n) * 7, 40));
+          marker = L.marker([c.lat, c.lon], {
+            icon: L.divIcon({
+              className: '',
+              html: `<div class="map-bubble" style="width:${size}px;height:${size}px">${n}</div>`,
+              iconSize: [size, size],
+            }),
+            keyboard: true,
+            title: String(n),
+          });
+          // Previsualització en passar-hi per sobre: les primeres miniatures.
+          const preview = c.photos
+            .slice(0, 4)
+            .map((p) => thumbs.get(keyOf(p)))
+            .filter(Boolean)
+            .map((url) => `<img src="${esc(url!)}" alt="" />`)
             .join('');
-          L.popup({ closeButton: false, className: 'map-popup' }).setLatLng([c.lat, c.lon]).setContent(html).openOn(map);
-        });
+          if (preview) marker.bindTooltip(`<div class="map-preview">${preview}</div>`, { direction: 'top', offset: [0, -size / 2], className: 'map-tip' });
+          marker.on('click', () => {
+            const bounds = L.latLngBounds(c.photos.map((p) => [p.lat, p.lon] as [number, number]));
+            const sameSpot = bounds.getSouthWest().equals(bounds.getNorthEast(), 1e-5);
+            if (!sameSpot && map.getZoom() < MAX_ZOOM) {
+              map.flyToBounds(bounds, { padding: [80, 80], maxZoom: MAX_ZOOM, duration: 0.6 });
+              return;
+            }
+            // Totes al mateix punt: graella de miniatures, cadascuna amb el seu enllaç.
+            marker.closeTooltip();
+            const html = `<div class="map-grid">${c.photos.map((p) => thumbLink(p, thumbs)).join('')}</div>`;
+            L.popup({ closeButton: false, className: 'map-popup', maxWidth: 320 }).setLatLng([c.lat, c.lon]).setContent(html).openOn(map);
+          });
+        }
         marker.addTo(layer);
       }
     };
+    renderRef.current = render;
     map.on('zoomend', render);
     render();
+    // Enllaços dels popups: navegació dins de l'app, sense recarregar la pàgina.
+    const container = el.current;
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest('a[data-spa]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      navigate(a.getAttribute('href')!);
+    };
+    container.addEventListener('click', onClick);
     return () => {
+      container.removeEventListener('click', onClick);
+      renderRef.current = undefined;
       map.remove();
     };
-  }, [hasPhotos]);
+  }, [hasPhotos, navigate]);
 
   return (
     <div className="min-h-screen text-[#f0f0f0] font-display flex flex-col p-6 md:px-16 md:py-12 lg:px-20 relative z-10 selection:bg-[#FFCC00] selection:text-black">
