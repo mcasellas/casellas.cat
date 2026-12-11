@@ -290,7 +290,7 @@ local function mapSettingsView(f, settings, title, inheritedFrom)
 		}
 	else
 		-- Sense valor (nil) la casella surt com a "-": es posa false.
-		if settings.exportGps == nil then settings.exportGps = false end
+		if settings and settings.exportGps == nil then settings.exportGps = false end
 		checkbox = f:checkbox {
 			title = title,
 			value = LrView.bind { key = 'exportGps', object = settings },
