@@ -93,6 +93,9 @@ exportServiceProvider.exportPresetFields = {
 	{ key = 'LR_outputSharpeningOn', default = false },
 	{ key = 'LR_metadata_keywordOptions', default = 'lightroomHierarchical' },
 	{ key = 'LR_embeddedMetadataOption', default = 'all' },
+	-- Mai s'incrusten les coordenades GPS als JPEG exportats (privacitat). El mapa
+	-- les llegeix del catàleg (photo:getRawMetadata('gps')), no del fitxer.
+	{ key = 'LR_removeLocationMetadata', default = true },
 	{ key = 'LR_renamingTokensOn', default = false },
 	{ key = 'LR_export_destinationType', default = 'specificFolder' },
 	{ key = 'LR_export_destinationPathPrefix', default = tempExportDir },
@@ -513,6 +516,12 @@ function exportServiceProvider.goToPublishedCollection(publishSettings, info)
 	local url = 'https://' .. domain .. '/photos/' .. category:gsub('_', '-') .. '/'
 	if subcategory then url = url .. subcategory:gsub('_', '-') .. '/' end
 	LrHttp.openUrlInBrowser(url)
+end
+
+-- Lightroom la crida abans d'exportar: encara que a l'opció «Metadades» es
+-- marqui el contrari, la ubicació (GPS) mai s'incrusta als fitxers exportats.
+function exportServiceProvider.updateExportSettings(exportSettings)
+	exportSettings.LR_removeLocationMetadata = true
 end
 
 function exportServiceProvider.processRenderedPhotos(functionContext, exportContext)
