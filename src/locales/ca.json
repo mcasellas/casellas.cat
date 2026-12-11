@@ -4,6 +4,7 @@
     "links": "Enllaços",
     "descriptions": {
       "cv": "Currículum de Marc Casellas, enginyer informàtic especialitzat en NetDevOps, automatització, monitoratge i xarxes.",
+      "map": "Fotografies de Marc Casellas al mapa.",
       "photos": "Fotografies de Marc Casellas: viatge, muntanya, carrer, natura i tradicions.",
       "album": "{{album}}: fotografies de Marc Casellas.",
       "links": "Els enllaços de Marc Casellas: portfoli, currículum i xarxes socials.",
@@ -167,6 +168,9 @@
     }
   },
   "photos": {
+    "map": "Mapa",
+    "map_title": "Mapa de fotografies",
+    "map_empty": "Encara no hi ha fotos amb ubicació.",
     "viewer": "Visor de fotos",
     "close": "Tanca",
     "previous": "Foto anterior",

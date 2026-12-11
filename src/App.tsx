@@ -8,6 +8,7 @@ import { HomePage } from './pages/HomePage';
 const CVPage = lazy(() => import('./pages/CVPage').then(m => ({ default: m.CVPage })));
 const PhotosPage = lazy(() => import('./pages/PhotosPage').then(m => ({ default: m.PhotosPage })));
 const PhotosCategoryPage = lazy(() => import('./pages/PhotosCategoryPage').then(m => ({ default: m.PhotosCategoryPage })));
+const PhotosMapPage = lazy(() => import('./pages/PhotosMapPage').then(m => ({ default: m.PhotosMapPage })));
 const LegalPage = lazy(() => import('./pages/LegalPage').then(m => ({ default: m.LegalPage })));
 const HolaPage = lazy(() => import('./pages/HolaPage').then(m => ({ default: m.HolaPage })));
 
@@ -23,6 +24,7 @@ const PageLoader = () => {
 };
 
 import { SiteBackground } from './components/SiteBackground';
+import { routeKey } from './utils/photoPath';
 import { ScrollToTop } from './components/ScrollToTop';
 
 function App() {
@@ -34,12 +36,14 @@ function App() {
       <SiteBackground />
       <AnimatePresence mode="wait">
         <Suspense fallback={<PageLoader />}>
-          <Routes location={location} key={location.pathname}>
+          <Routes location={location} key={routeKey(location.pathname)}>
             <Route path="/" element={<HomePage />} />
             <Route path="/cv" element={<CVPage />} />
             <Route path="/photos" element={<PhotosPage />} />
+            <Route path="/photos/map" element={<PhotosMapPage />} />
             <Route path="/photos/:category" element={<PhotosCategoryPage />} />
             <Route path="/photos/:category/:subcategory" element={<PhotosCategoryPage />} />
+            <Route path="/photos/:category/:subcategory/:photo" element={<PhotosCategoryPage />} />
             <Route path="/hola" element={<HolaPage />} />
             <Route path="/legal" element={<LegalPage />} />
             <Route path="/index.html" element={<Navigate to="/" replace />} />

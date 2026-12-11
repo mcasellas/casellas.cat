@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { motion } from 'motion/react';
 import { humanizeSlug, toUrlSlug } from '../utils/humanizeSlug';
+import { photoPath } from '../utils/photoPath';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Footer } from '../components/Footer';
@@ -47,6 +48,9 @@ export const PhotosPage = () => {
         ) : (
           <p className="col-span-full py-20 text-center italic text-[#999]">{t('photos.not_found')}</p>
         )}
+        <Link to="/photos/map" className="col-span-full text-sm lowercase text-[#999] transition-colors hover:text-[#FFCC00]">
+          {t('photos.map')} →
+        </Link>
         {recent.length > 0 && (
           <section className="col-span-full mt-4 md:mt-6" aria-labelledby="recent-photos">
             <h2 id="recent-photos" className="mb-3 font-light text-2xl md:text-3xl text-white">
@@ -54,11 +58,10 @@ export const PhotosPage = () => {
             </h2>
             <ul className="grid grid-cols-3 lg:grid-cols-6 gap-2 md:gap-4">
               {recent.map((photo) => {
-                const base = `/photos/${toUrlSlug(photo.category)}${photo.subcategory ? `/${toUrlSlug(photo.subcategory)}` : ''}`;
                 const month = new Date(`${photo.date}T12:00:00`).toLocaleDateString(i18n.language, { month: 'short', year: 'numeric' });
                 return (
                   <li key={`${photo.category}/${photo.subcategory ?? ''}/${photo.filename}`}>
-                    <Link to={`${base}?photo=${encodeURIComponent(photo.filename)}`} className="group block">
+                    <Link to={photoPath(photo.category, photo.subcategory, photo.filename)} className="group block">
                       <div className="relative aspect-square bg-[#161616] overflow-hidden">
                         <img
                           src={photo.thumb}

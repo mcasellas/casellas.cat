@@ -107,3 +107,19 @@
   88% { clip: rect(139px, 9999px, 87px, 0); }
   100% { clip: rect(8px, 9999px, 126px, 0); }
 }
+
+/* /photos/map: mapa d'OpenStreetMap en blanc i negre, amb rodones grogues. */
+.osm-bw { filter: grayscale(1) contrast(1.05) brightness(1.05); }
+.leaflet-container { font-family: inherit; background: #e8e8e8; }
+.map-bubble {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 9999px; background: #FFCC00; color: #000;
+  border: 2px solid #000; font-weight: 700; font-size: 13px;
+  box-shadow: 0 0 0 4px rgba(255, 204, 0, .3); cursor: pointer;
+  transition: transform .15s;
+}
+.map-bubble:hover { transform: scale(1.1); }
+.map-popup .leaflet-popup-content-wrapper { background: #111; color: #fff; border-radius: 0; }
+.map-popup .leaflet-popup-tip { background: #111; }
+.map-popup .leaflet-popup-content { margin: 8px 12px; }
+.map-album { display: block; color: #FFCC00; text-transform: lowercase; padding: 2px 0; }

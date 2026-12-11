@@ -4,6 +4,7 @@
     "links": "Links",
     "descriptions": {
       "cv": "Curriculum vitae of Marc Casellas, computer engineer specialized in NetDevOps, automation, monitoring and networking.",
+      "map": "Photographs by Marc Casellas on a map.",
       "photos": "Photography by Marc Casellas: travel, mountains, street, nature and traditions.",
       "album": "{{album}}: photographs by Marc Casellas.",
       "links": "Marc Casellas links: portfolio, curriculum vitae and social media.",
@@ -167,6 +168,9 @@
     }
   },
   "photos": {
+    "map": "Map",
+    "map_title": "Photo map",
+    "map_empty": "No geotagged photos yet.",
     "viewer": "Photo viewer",
     "close": "Close",
     "previous": "Previous photo",

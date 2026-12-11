@@ -51,6 +51,7 @@ const pages = [
   page('', null, ca.seo.description),
   page('cv', ca.home.links.cv, descriptions.cv),
   page('photos', ca.home.links.photos, descriptions.photos),
+  page('photos/map', `${ca.photos.map} · ${ca.home.links.photos}`, descriptions.map),
   page('hola', ca.seo.links, descriptions.links),
   page('legal', ca.seo.legal, descriptions.legal),
   ...albums.map(({ route, label, image }) =>
