@@ -18,7 +18,7 @@ interface GeoPhoto {
 }
 
 // "categoria[/subcategoria]/foto.webp" -> [lat, lon]
-const PHOTOS: GeoPhoto[] = Object.entries(gpsData as Record<string, [number, number]>).map(([key, [lat, lon]]) => {
+const PHOTOS: GeoPhoto[] = Object.entries(gpsData as Record<string, number[]>).map(([key, [lat, lon]]) => {
   const parts = key.split('/');
   return { lat, lon, category: parts[0], subcategory: parts.length > 2 ? parts[1] : undefined, filename: parts[parts.length - 1] };
 });
