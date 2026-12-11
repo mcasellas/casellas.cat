@@ -22,6 +22,7 @@ const PageLoader = () => {
   );
 };
 
+import { routeKey } from './utils/photoPath';
 import { SiteBackground } from './components/SiteBackground';
 import { ScrollToTop } from './components/ScrollToTop';
 
@@ -34,12 +35,13 @@ function App() {
       <SiteBackground />
       <AnimatePresence mode="wait">
         <Suspense fallback={<PageLoader />}>
-          <Routes location={location} key={location.pathname}>
+          <Routes location={location} key={routeKey(location.pathname)}>
             <Route path="/" element={<HomePage />} />
             <Route path="/cv" element={<CVPage />} />
             <Route path="/photos" element={<PhotosPage />} />
             <Route path="/photos/:category" element={<PhotosCategoryPage />} />
             <Route path="/photos/:category/:subcategory" element={<PhotosCategoryPage />} />
+            <Route path="/photos/:category/:subcategory/:photo" element={<PhotosCategoryPage />} />
             <Route path="/hola" element={<HolaPage />} />
             <Route path="/legal" element={<LegalPage />} />
             <Route path="/index.html" element={<Navigate to="/" replace />} />

@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { humanizeSlug, toUrlSlug, fromUrlSlug } from '../utils/humanizeSlug';
+import { humanizeSlug, toUrlSlug } from '../utils/humanizeSlug';
+import { albumPath, photoPath, photoSlug, resolvePhotoRoute } from '../utils/photoPath';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useParams, useSearchParams, Link } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import ExifReader from 'exifreader';
 import photoKeywords from 'virtual:photo-keywords';
 import { Camera, CircleDot, Clock, Info, Calendar, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Maximize, Minimize } from 'lucide-react';
@@ -48,15 +49,14 @@ const ImageWithPlaceholder = ({ src, alt }: { src: string, alt: string }) => {
 
 export const PhotosCategoryPage = () => {
   const { t } = useTranslation();
-  const { category: categoryParam, subcategory: subcategoryParam } = useParams<{ category: string; subcategory?: string }>();
-  const category = fromUrlSlug(categoryParam, getCategorySlugs());
-  const subcategory = category ? fromUrlSlug(subcategoryParam, getSubcategorySlugs(category)) : undefined;
+  const { category: categoryParam, subcategory: secondParam, photo: thirdParam } = useParams<{ category: string; subcategory?: string; photo?: string }>();
+  const { category, subcategory, photo: photoParam, valid: validRoute } = resolvePhotoRoute(categoryParam, secondParam, thirdParam);
   const { images, isLoading } = usePortfolioCategoryImages(category, subcategory);
   const { previews: subcategoryPreviews, isLoading: isLoadingSubcategories } =usePortfolioSubcategoryPreviews(subcategory ? undefined : category);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const legacyPhoto = useSearchParams()[0].get('photo');
 
-  const categoryExists = !!category;
-  const subcategoryExists = !subcategoryParam || !!subcategory;
+  const albumUrl = category ? albumPath(category, subcategory) : '';
 
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [direction, setDirection] = useState(0);
@@ -80,24 +80,26 @@ export const PhotosCategoryPage = () => {
     }
   }, [isOpen]);
 
+  // Enllaços antics (?photo=<fitxer>) -> /photos/<àlbum>/<foto>.
   useEffect(() => {
-    const photoParam = searchParams.get('photo');
-    if (!photoParam || images.length === 0) return;
-    const index = images.findIndex((img) => img.filename === photoParam);
-    if (index !== -1) setSelectedIndex(index);
-  }, [images, searchParams]);
+    if (legacyPhoto && category) navigate(photoPath(category, subcategory, legacyPhoto), { replace: true });
+  }, [legacyPhoto, category, subcategory]);
 
-  // La URL segueix la foto oberta (?photo=<fitxer>), per poder-la enllaçar.
+  useEffect(() => {
+    if (!photoParam || images.length === 0) return;
+    const index = images.findIndex((img) => photoSlug(img.filename) === photoParam || img.filename === photoParam);
+    if (index !== -1) setSelectedIndex(index);
+    // Foto que no existeix: es queda a l'àlbum.
+    else navigate(albumUrl, { replace: true });
+  }, [images, photoParam]);
+
+  // La URL segueix la foto oberta (/photos/<àlbum>/<foto>), per poder-la enllaçar.
   // Amb replace, per no omplir l'historial en passar fotos.
   const showImage = (index: number | null) => {
     resetZoom();
     if (index === null) exitFullscreen();
     setSelectedIndex(index);
-    setSearchParams((params) => {
-      if (index === null) params.delete('photo');
-      else params.set('photo', images[index].filename);
-      return params;
-    }, { replace: true });
+    navigate(index === null ? albumUrl : photoPath(category!, subcategory, images[index].filename), { replace: true });
   };
 
   useEffect(() => {
@@ -239,7 +241,7 @@ export const PhotosCategoryPage = () => {
     t('seo.descriptions.album', { album: subcategoryLabel || categoryLabel }),
   );
 
-  if (!categoryExists || !subcategoryExists) {
+  if (!validRoute) {
     return <Navigate to="/photos" replace />;
   }
 
@@ -457,6 +459,8 @@ export const PhotosCategoryPage = () => {
                     }}
                     className="absolute inset-0 flex items-center justify-center will-change-transform [backface-visibility:hidden]"
                   >
+                    {/* La miniatura es queda de fons fins que la foto gran és llesta:
+                        així la imatge no canvia de mida ni de src enmig de l'animació. */}
                     {!fullReady && (
                       <img
                         src={images[selectedIndex].thumb}
