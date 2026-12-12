@@ -209,7 +209,7 @@
       "data": {
         "title": "Quines dades es tracten",
         "paragraphs": [
-          "GitHub i Cloudflare, que allotgen i protegeixen la web, tracten dades tècniques com la teva adreça IP, i poden fer-ho als Estats Units amb les garanties que preveu el RGPD. Les visites es compten amb Plausible, que no fa servir cookies ni t'identifica.",
+          "GitHub i Cloudflare, que allotgen i protegeixen la web, tracten dades tècniques com la teva adreça IP, i poden fer-ho als Estats Units amb les garanties que preveu el RGPD. Les visites es compten amb Umami, que no fa servir cookies ni t'identifica.",
           "Si m'escrius, faig servir les teves dades només per respondre't. En tots els casos la base legal és el meu interès legítim (art. 6.1.f del RGPD), i les dades es conserven només el temps necessari."
         ]
       },

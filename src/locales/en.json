@@ -209,7 +209,7 @@
       "data": {
         "title": "What data is processed",
         "paragraphs": [
-          "GitHub and Cloudflare, which host and protect the site, process technical data such as your IP address, and may do so in the United States with the safeguards required by the GDPR. Visits are counted with Plausible, which uses no cookies and does not identify you.",
+          "GitHub and Cloudflare, which host and protect the site, process technical data such as your IP address, and may do so in the United States with the safeguards required by the GDPR. Visits are counted with Umami, which uses no cookies and does not identify you.",
           "If you write to me, I use your details only to reply. In all cases the legal basis is my legitimate interest (art. 6.1.f GDPR), and data is kept only as long as needed."
         ]
       },
