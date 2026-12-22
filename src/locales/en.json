@@ -203,40 +203,44 @@
       "owner": {
         "title": "Who is behind this site",
         "paragraphs": [
-          "casellas.cat is Marc Casellas's personal website, with no advertising and no sale of products or services. Photography is a hobby: I am not a professional photographer. I am the data controller. Contact: {{email}}."
+          "casellas.cat is Marc Casellas's personal website, with no advertising and no sale of products or services. Photography is a hobby: I am not a professional photographer. I am the data controller.",
+          "Contact: {{email}}."
         ]
       },
       "data": {
         "title": "What data is processed",
         "paragraphs": [
-          "GitHub and Cloudflare, which host and protect the site, process technical data such as your IP address, and may do so in the United States with the safeguards required by the GDPR. Visits are counted with Umami, which uses no cookies and does not identify you.",
-          "If you write to me, I use your details only to reply. In all cases the legal basis is my legitimate interest (art. 6.1.f GDPR), and data is kept only as long as needed."
+          "If you write to me, I use your details only to reply. I keep emails for as long as the conversation lasts and for one year at most.",
+          "Visits are counted with [Umami](https://umami.is), which I run on my own server. It receives your IP to work out which country you are visiting from, but does not store it, uses no cookies and does not identify you: I only see aggregate figures such as page views, country or browser. If your browser has “Do Not Track” enabled, your visit is not counted.",
+          "In both cases, the legal basis is my legitimate interest (art. 6.1.f GDPR): replying to the messages I receive and knowing how many visits the site gets in order to improve it.",
+          "The site is hosted on GitHub and served through [Cloudflare](https://www.cloudflare.com/privacypolicy/), which process technical data such as your IP address. GitHub does so as a controller, under its own [privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Cloudflare acts as my processor: it protects and serves the site and forwards email to me, which I receive in Gmail (Google). All three may process data in the United States, under the EU-US Data Privacy Framework."
         ]
       },
       "cookies": {
         "title": "Cookies and local storage",
         "paragraphs": [
-          "There are no advertising or tracking cookies. If you choose a language, it is saved in your browser (localStorage) to remember it. Cloudflare may use technical cookies that are strictly necessary for security."
+          "There are no advertising or tracking cookies. If you choose a language, it is saved in your browser (localStorage) to remember it. Cloudflare may use [technical cookies](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/) that are strictly necessary for security."
         ]
       },
       "rights": {
         "title": "Your rights",
         "paragraphs": [
-          "You can request access, rectification, erasure, restriction or portability of your data, and object to its processing, by writing to {{email}}. You can also lodge a complaint with the Spanish Data Protection Agency (aepd.es)."
+          "You can request access, rectification, erasure or restriction of your data, and object to its processing, by writing to me at the contact address. For the data GitHub processes as a controller, contact [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) directly. You can also lodge a complaint with the Spanish Data Protection Agency ([aepd.es](https://www.aepd.es))."
         ]
       },
       "photos": {
         "title": "Photographs",
         "paragraphs": [
-          "Photographs are by Marc Casellas, all rights reserved. They may not be reproduced without permission.",
-          "If you appear in a photo and want it removed, write to {{email}} with a link to the photo: open it and copy the address from your browser, which includes its ID."
+          "Photographs are by Marc Casellas, all rights reserved. They may not be reproduced without permission: if you would like to use one, write to me.",
+          "People who appear in them are in public places, either incidentally or, at concerts and festivals I attend with the organisers' permission, performing or taking part in the event.",
+          "If you appear in a photo and want it removed, write to {{email}} with a link to the photo: open it and copy the address from your browser, which includes its ID. I will remove it as soon as I can, and within one month at the latest."
         ]
       },
       "credits": {
         "title": "Credits",
         "paragraphs": [
-          "Topographic background: “Topography” by Steve Schoger (heropatterns.com), licensed CC BY 4.0, with colour and opacity adapted.",
-          "Typefaces: Inter and Fraunces, licensed under the SIL Open Font License 1.1."
+          "Topographic background: “Topography” by Steve Schoger ([heropatterns.com](https://heropatterns.com)), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with colour and opacity adapted.",
+          "Typefaces: Inter and Fraunces, licensed under the [SIL Open Font License 1.1](https://openfontlicense.org)."
         ]
       }
     }

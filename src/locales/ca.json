@@ -203,40 +203,44 @@
       "owner": {
         "title": "Qui hi ha darrere",
         "paragraphs": [
-          "casellas.cat és la web personal de Marc Casellas, sense publicitat ni venda de productes o serveis. La fotografia és una afició: no sóc fotògraf professional. Sóc el responsable del tractament de les dades. Contacte: {{email}}."
+          "casellas.cat és la web personal de Marc Casellas, sense publicitat ni venda de productes o serveis. La fotografia és una afició: no sóc fotògraf professional. Sóc el responsable del tractament de les dades.",
+          "Contacte: {{email}}."
         ]
       },
       "data": {
         "title": "Quines dades es tracten",
         "paragraphs": [
-          "GitHub i Cloudflare, que allotgen i protegeixen la web, tracten dades tècniques com la teva adreça IP, i poden fer-ho als Estats Units amb les garanties que preveu el RGPD. Les visites es compten amb Umami, que no fa servir cookies ni t'identifica.",
-          "Si m'escrius, faig servir les teves dades només per respondre't. En tots els casos la base legal és el meu interès legítim (art. 6.1.f del RGPD), i les dades es conserven només el temps necessari."
+          "Si m'escrius, faig servir les teves dades només per respondre't. Guardo els correus mentre duri la conversa i com a molt un any.",
+          "Les visites es compten amb [Umami](https://umami.is), que tinc instal·lat en un servidor propi. Rep la teva IP per saber de quin país vens, però no la desa, no fa servir cookies i no t'identifica: només en veig xifres agregades, com pàgines vistes, país o navegador. Si tens activat «Do Not Track» al navegador, la visita no es compta.",
+          "En tots dos casos, la base legal és el meu interès legítim (art. 6.1.f del RGPD): respondre els missatges que rebo i saber quantes visites té la web per millorar-la.",
+          "La web està allotjada a GitHub i passa per [Cloudflare](https://www.cloudflare.com/privacypolicy/), que tracten dades tècniques com la teva adreça IP. GitHub ho fa com a responsable, segons la seva pròpia [política de privacitat](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Cloudflare actua com a encarregat meu: protegeix i serveix la web i em reenvia el correu, que rebo a Gmail (Google). Tots tres poden tractar dades als Estats Units, emparats pel Marc de Privacitat de Dades UE-EUA."
         ]
       },
       "cookies": {
         "title": "Cookies i emmagatzematge local",
         "paragraphs": [
-          "No hi ha cookies publicitàries ni de seguiment. Si tries un idioma, es desa al teu navegador (localStorage) per recordar-lo. Cloudflare pot fer servir cookies tècniques imprescindibles per a la seguretat."
+          "No hi ha cookies publicitàries ni de seguiment. Si tries un idioma, es desa al teu navegador (localStorage) per recordar-lo. Cloudflare pot fer servir [cookies tècniques](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/) imprescindibles per a la seguretat."
         ]
       },
       "rights": {
         "title": "Els teus drets",
         "paragraphs": [
-          "Pots demanar l'accés, la rectificació, la supressió, la limitació o la portabilitat de les teves dades, i oposar-te al tractament, escrivint a {{email}}. També pots presentar una reclamació a l'Agència Espanyola de Protecció de Dades (aepd.es)."
+          "Pots demanar l'accés, la rectificació, la supressió o la limitació de les teves dades, i oposar-te al tractament, escrivint-me a l'adreça de contacte. Per a les dades que GitHub tracta com a responsable, adreça't directament a [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). També pots presentar una reclamació a l'Agència Espanyola de Protecció de Dades ([aepd.es](https://www.aepd.es))."
         ]
       },
       "photos": {
         "title": "Fotografies",
         "paragraphs": [
-          "Les fotografies són de Marc Casellas, amb tots els drets reservats. No es poden reproduir sense autorització.",
-          "Si surts en alguna foto i vols que la retiri, escriu a {{email}} amb l'enllaç de la foto: obre-la i copia l'adreça del navegador, que n'inclou l'identificador."
+          "Les fotografies són de Marc Casellas, amb tots els drets reservats. No es poden reproduir sense autorització: si en vols fer servir alguna, escriu-me.",
+          "Les persones que hi surten apareixen en llocs públics de manera accessòria o, en el cas de concerts i festivals, on hi vaig amb el permís de l'organització, actuant o participant en l'acte.",
+          "Si surts en alguna foto i vols que la retiri, escriu a {{email}} amb l'enllaç de la foto: obre-la i copia l'adreça del navegador, que n'inclou l'identificador. La retiraré tan aviat com pugui, i com a molt en un mes."
         ]
       },
       "credits": {
         "title": "Crèdits",
         "paragraphs": [
-          "Fons topogràfic: «Topography», de Steve Schoger (heropatterns.com), amb llicència CC BY 4.0, adaptat en color i opacitat.",
-          "Tipografies: Inter i Fraunces, amb llicència SIL Open Font License 1.1."
+          "Fons topogràfic: «Topography», de Steve Schoger ([heropatterns.com](https://heropatterns.com)), amb llicència [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adaptat en color i opacitat.",
+          "Tipografies: Inter i Fraunces, amb llicència [SIL Open Font License 1.1](https://openfontlicense.org)."
         ]
       }
     }

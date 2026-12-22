@@ -10,11 +10,30 @@ const SECTIONS = ['owner', 'data', 'cookies', 'rights', 'photos', 'credits'];
 // escrita ni a l'HTML ni al JavaScript. No l'escriguis sencera enlloc.
 const EMAIL = ['web', 'casellas.cat'].join(String.fromCharCode(64));
 
+const LINK_CLASS = 'text-[#FFCC00] underline decoration-[#FFCC00]/40 underline-offset-4 hover:decoration-[#FFCC00]';
+
+// Els textos poden portar enllaços en format Markdown: [text](https://...).
+const LINK = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
+
+const withLinks = (text: string) => {
+  // split amb grups: [text, etiqueta, url, text, etiqueta, url, ..., text]
+  const parts = text.split(LINK);
+  return parts.map((part, i) => {
+    if (i % 3 === 0) return <Fragment key={i}>{withEmailLink(part)}</Fragment>;
+    if (i % 3 === 1) return null;
+    return (
+      <a key={i} href={part} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+        {parts[i - 1]}
+      </a>
+    );
+  });
+};
+
 const withEmailLink = (text: string) =>
   text.split(EMAIL).map((part, i) => (
     <Fragment key={i}>
       {i > 0 && (
-        <a href={`mailto:${EMAIL}`} className="text-[#FFCC00] underline decoration-[#FFCC00]/40 underline-offset-4 hover:decoration-[#FFCC00]">
+        <a href={`mailto:${EMAIL}`} className={LINK_CLASS}>
           {EMAIL}
         </a>
       )}
@@ -43,7 +62,7 @@ export const LegalPage = () => {
             <h2 className="lg:col-span-3 font-light text-2xl md:text-3xl text-white">{t(`legal.sections.${id}.title`)}</h2>
             <div className="lg:col-span-9 max-w-3xl space-y-4 text-[#c8c8c8] leading-relaxed">
               {(t(`legal.sections.${id}.paragraphs`, { returnObjects: true, email: EMAIL }) as string[]).map(p => (
-                <p key={p}>{withEmailLink(p)}</p>
+                <p key={p}>{withLinks(p)}</p>
               ))}
             </div>
           </section>
